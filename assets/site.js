@@ -177,6 +177,7 @@
       const body = [
         `이름: ${d.get('name')}`,
         `이메일: ${d.get('email')}`,
+        `연락처: ${d.get('phone') || '-'}`,
         `회사·브랜드: ${d.get('company') || '-'}`,
         `문의 항목: ${d.get('subject')}`,
         '',

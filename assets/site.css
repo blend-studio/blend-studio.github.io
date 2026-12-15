@@ -13,7 +13,9 @@ img,video{display:block;max-width:100%}
 .gnb-in{max-width:1440px;margin:0 auto;padding:22px 48px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
 .gnb nav{display:flex;justify-content:flex-end;gap:28px;font-size:14px;letter-spacing:.12em;font-weight:400}
 .gnb nav a{text-decoration:none;padding:10px 0}
-.gnb nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.gnb nav a{position:relative}
+/* 밑줄 길이 = 글자 길이 (자간이 마지막 글자 뒤에 남는 만큼 빼기) */
+.gnb nav a[aria-current]::after{content:"";position:absolute;left:0;right:.12em;bottom:4px;height:1px;background:currentColor}
 .logo{display:block;line-height:0}
 .logo-full{height:52px;width:auto}
 .logo-b{display:none;height:30px;width:auto}
@@ -80,15 +82,18 @@ img,video{display:block;max-width:100%}
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(40px,6vw,96px)}
 .c-head{display:flex;flex-direction:column;gap:24px}
 .lead{margin:0;font-size:clamp(18px,1.7vw,22px);line-height:1.5}
-.sub{margin:0;font-size:15px;line-height:1.8;color:#333}
-.c-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:32px;align-content:start}
+.sub{margin:0;font-size:14px;line-height:1.8;color:#333}
+.lead a.plain{text-decoration:none}
+.c-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-content:start}
 .c-form label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .c-form .full{grid-column:1/-1}
-.c-form .chk{flex-direction:row;align-items:center;gap:10px;font-size:14px}
-.chk input{width:18px;height:18px;accent-color:#000}
-.f{width:100%;border:0;border-bottom:1px solid #000;padding:12px 0;font:inherit;font-size:16px;background:transparent;border-radius:0;color:#000}
+.c-form .chk{flex-direction:row;align-items:center;gap:8px;font-size:13px}
+.chk input{width:14px;height:14px;margin:0;flex:none;accent-color:#000}
+.f{width:100%;border:0;border-bottom:1px solid #000;padding:12px 0;font:inherit;font-size:15px;background:transparent;border-radius:0;color:#000}
 .f:focus{outline:2px solid #000;outline-offset:4px}
-.send{justify-self:start;min-height:56px;padding:0 44px;font-family:'Space Grotesk',sans-serif}
+.send{justify-self:start;justify-content:center;min-height:56px;min-width:200px;padding:0 44px;font-family:'Space Grotesk',sans-serif}
+.send-t{position:relative}
+.send-a{position:absolute;left:100%;top:50%;transform:translateY(-52%);margin-left:12px;letter-spacing:0}
 .note{margin:0;font-size:14px}
 .loc{grid-column:1/-1;display:flex;flex-direction:column;gap:20px}
 .loc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;border-top:1px solid #000;padding-top:20px}
@@ -103,13 +108,15 @@ img,video{display:block;max-width:100%}
 .foot a{color:#fff;text-decoration:none}
 .foot-in{max-width:1440px;margin:0 auto;padding:80px 48px 40px;display:flex;flex-direction:column;gap:64px}
 .foot-logo{width:min(360px,70%);height:auto;margin:0 auto}
-.foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;font-size:14px;line-height:1.9}
+.foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;font-size:13px;line-height:1.8}
 .foot-cols div{display:flex;flex-direction:column;gap:4px}
-.lab{margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:.16em;color:#aaa}
-.foot-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;border-top:1px solid #444;padding-top:20px;font-size:12px;color:#bbb}
+.lab{margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:.16em;color:#aaa}
+.foot-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;border-top:1px solid #444;padding-top:20px;font-size:11px;color:#bbb}
 
 /* 모바일 */
 @media (max-width:700px){
+  .f{font-size:16px}
+  .c-form{grid-template-columns:minmax(0,1fr)}
   .wrap{padding-inline:20px}
   .gnb-in{padding:12px 20px;grid-template-columns:auto minmax(0,1fr);gap:12px}
   .gnb-in>span{display:none}
