@@ -140,7 +140,27 @@ img,video{display:block;max-width:100%}
 video,main img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .vwrap{position:relative}
 .vwrap::after{content:"";position:absolute;inset:0}
-.yt{width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
-.yt iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+.yt{width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;position:relative}
+/* 유튜브 제목·로고·하단 버튼이 보이지 않도록 iframe을 세로 3배로 키우고 가운데만 보이게 */
+.yt iframe{position:absolute;left:0;top:-100%;width:100%;height:300%;border:0;display:block;pointer-events:none}
+.yt-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1;transition:opacity .5s;pointer-events:none}
+.yt.is-on .yt-cover{opacity:0}
 .cat-media .yt{aspect-ratio:4/3}
-.cat-media .yt iframe{width:177.78%;height:100%;margin-left:-38.89%}
+.cat-media .yt iframe{width:177.78%;left:-38.89%}
+.yt-has-ctl{cursor:pointer}
+.yt-has-ctl::after{z-index:2}
+.yt-ctl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:14px;padding:28px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.45));color:#fff;opacity:0;transition:opacity .25s;cursor:default}
+.yt:hover .yt-ctl,.yt.is-paused .yt-ctl,.yt.show-ctl .yt-ctl,.yt-ctl:focus-within{opacity:1}
+.yt-ctl button{all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;color:#fff;flex:none}
+.yt-ctl button:focus-visible,.yt-bar:focus-visible{outline:1px solid #fff;outline-offset:4px}
+.yt-ctl svg{width:16px;height:16px;fill:currentColor}
+.yt .i-play{display:none}
+.yt.is-paused .i-play{display:block}
+.yt.is-paused .i-pause{display:none}
+.yt-bar{flex:1;height:14px;position:relative;cursor:pointer;touch-action:none}
+.yt-bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(255,255,255,.35)}
+.yt-fill{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;width:0;background:#fff}
+.yt:fullscreen,.yt.is-full{aspect-ratio:auto;width:100%;height:100%}
+.yt.is-full{position:fixed;inset:0;z-index:1000}
+.yt:fullscreen .yt-cover{object-fit:contain}
+@media (hover:none){.yt-has-ctl .yt-ctl{opacity:1}}
