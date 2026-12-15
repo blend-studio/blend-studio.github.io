@@ -82,6 +82,12 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 '''
 
 
+def yt_embed(yid, title):
+    yid = e(yid)
+    q = f'autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={yid}&amp;controls=0&amp;rel=0&amp;playsinline=1&amp;disablekb=1&amp;iv_load_policy=3'
+    return f'<div class="vwrap yt"><iframe src="https://www.youtube-nocookie.com/embed/{yid}?{q}" title="{e(title)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+
+
 def write(rel, text):
     path = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -111,7 +117,10 @@ def build_home(projects):
     ]
     sec = ''
     for i, (label, head, body, media, kind) in enumerate(sections):
-        if kind == 'video':
+        yv = (projects[0].get('video') or {}).get('youtube') if projects else None
+        if kind == 'video' and yv:
+            m = yt_embed(yv, label + ' 예시 영상')
+        elif kind == 'video':
             m = f'<div class="vwrap"><video src="{media}" poster="{B}/works/{first}/hero-poster.jpg" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{label} 예시 영상"></video></div>'
         else:
             m = f'<img src="{media}" alt="{label} 예시 이미지" loading="lazy">'
@@ -170,9 +179,7 @@ def build_project(p, prev, nxt):
     parts = []
     v = p.get('video')
     if v and v.get('youtube'):
-        yid = e(v['youtube'])
-        q = f'autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={yid}&amp;controls=0&amp;rel=0&amp;playsinline=1&amp;disablekb=1&amp;iv_load_policy=3'
-        parts.append(f'<div class="vwrap yt"><iframe src="https://www.youtube-nocookie.com/embed/{yid}?{q}" title="{e(p["title"])} 영상" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
+        parts.append(yt_embed(v['youtube'], p['title'] + ' 영상'))
     elif v:
         parts.append(f'<div class="vwrap"><video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{e(p["title"])} 영상"></video></div>')
     meta = ' · '.join(p.get('categories', [])) + ' — ' + str(p.get('date', ''))
