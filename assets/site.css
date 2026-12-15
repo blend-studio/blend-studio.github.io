@@ -102,7 +102,9 @@ img,video{display:block;max-width:100%}
 .dash{display:inline-block;position:relative;top:var(--dash-y,-.08em)}
 /* 화살표 높이는 글자 기준선(baseline)에서 재서, 어느 기기든 글자 가운데에 오도록 */
 .send-ac{position:relative;display:inline-block;margin-left:12px;vertical-align:calc(var(--arr-c,.323em) - 5px)}
-.kr .send-ac{--arr-c:.353em;transform:translateY(-.5px)}
+.kr .send-ac{--arr-c:.353em}
+/* 작업 의뢰하기: 한글만 1px 위로, 화살표는 박스 세로 가운데 */
+.kr .send-l{position:relative;top:-1px}
 .send .send-ac{--arr-c:.286em}
 .send-a{display:block;width:15px;height:10px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.2}
 .btn,.btn-line{overflow:hidden;transition:background-color .25s,color .25s}
