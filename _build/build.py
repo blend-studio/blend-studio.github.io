@@ -255,7 +255,7 @@ def build_contact():
 <label>Email *<input class="f" name="email" type="email" required autocomplete="email"></label>
 <label>Phone<input class="f" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
 <label>Company · Brand<input class="f" name="company" type="text" autocomplete="organization"></label>
-<label class="full">Subject<select class="f" name="subject"><option>작업 의뢰 · Product Image</option><option>작업 의뢰 · AI Image</option><option>작업 의뢰 · Fashion Film</option><option>기타 문의</option></select></label>
+<label class="full">Subject<select class="f" name="subject"><option>Product Image</option><option>AI Image</option><option>Fashion Film</option><option>Home Shopping</option><option>기타 문의</option></select></label>
 <label class="full">Message *<textarea class="f" name="message" rows="6" required placeholder="작업 목적, 일정, 예산, 참고 레퍼런스를 적어주세요."></textarea></label>
 <label class="full chk"><input type="checkbox" required>개인정보 수집·이용에 동의합니다. (회신 목적, 1년 보관)</label>
 <button class="btn send" type="submit"><span class="send-t">SEND<span class="send-a" aria-hidden="true">→</span></span></button>
@@ -264,7 +264,6 @@ def build_contact():
 <section class="loc" aria-labelledby="loc">
 <div class="loc-head"><h2 id="loc">Location</h2><p class="kr">{e(ADDRESS)}</p></div>
 <div class="map"><iframe title="BLEND STUDIO 위치 지도" src="https://maps.google.com/maps?q={mq}&amp;hl=ko&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query={mq}">GOOGLE MAPS에서 보기 ↗</a>
 </section>
 </div>'''
     write('contact/index.html', page('Contact', body, 'CONTACT'))
