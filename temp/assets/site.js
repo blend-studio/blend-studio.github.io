@@ -13,6 +13,7 @@
     const playBtn = box.querySelector('.yt-play');
     const fsBtn = box.querySelector('.yt-fs');
     let dragging = false;
+    let hideT = 0;
     const toggle = () => { if (box.classList.contains('is-paused')) api.play(); else api.pause(); };
     const tick = () => {
       if (!dragging) {
@@ -41,8 +42,9 @@
       if (step) { ev.preventDefault(); api.seek(Math.max(0, api.time() + step)); }
     });
     playBtn.addEventListener('click', (ev) => { ev.stopPropagation(); toggle(); });
-    // 화면을 누르면 재생/정지 (터치 기기에서는 첫 터치에 컨트롤만 보여줌)
-    let hideT = 0;
+    const big = box.querySelector('.yt-big');
+    if (big) big.addEventListener('click', (ev) => { ev.stopPropagation(); toggle(); box.classList.add('show-ctl'); clearTimeout(hideT); hideT = setTimeout(() => box.classList.remove('show-ctl'), 2000); });
+    // 화면을 누르면 재생/정지 (터치 기기에서는 첫 터치에 버튼만 보여줌)
     box.addEventListener('click', (ev) => {
       if (ev.target.closest('.yt-ctl')) return;
       if (matchMedia('(hover: none)').matches && !box.classList.contains('show-ctl')) box.classList.add('show-ctl');
