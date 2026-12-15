@@ -1,5 +1,8 @@
 'use strict';
 {
+  // 영상 우클릭·길게 누르기 메뉴 막기
+  document.addEventListener('contextmenu', (ev) => { if (ev.target.closest('video, .vwrap')) ev.preventDefault(); });
+
   // Works 카테고리 탭 (?c=PRODUCT%20IMAGE 로 바로 열기)
   const tabs = document.querySelector('.tabs');
   if (tabs) {

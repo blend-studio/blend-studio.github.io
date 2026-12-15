@@ -135,3 +135,8 @@ img,video{display:block;max-width:100%}
   .foot-cols{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){.card img{transition:none}}
+
+/* 영상 보호: 길게 누르기·드래그·선택 막기 */
+video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.vwrap{position:relative}
+.vwrap::after{content:"";position:absolute;inset:0}
