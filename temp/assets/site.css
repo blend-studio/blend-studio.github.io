@@ -11,7 +11,7 @@ img,video{display:block;max-width:100%}
 /* 헤더: 데스크톱은 로고 가운데, 모바일은 메뉴 가로 + 오른쪽 B 아이콘 */
 .gnb{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #000}
 .gnb-in{max-width:1440px;margin:0 auto;padding:22px 48px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
-.gnb nav{display:flex;gap:28px;font-size:14px;letter-spacing:.12em;font-weight:400}
+.gnb nav{display:flex;justify-content:flex-end;gap:28px;font-size:14px;letter-spacing:.12em;font-weight:400}
 .gnb nav a{text-decoration:none;padding:10px 0}
 .gnb nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 .logo{display:block;line-height:0}
@@ -111,10 +111,9 @@ img,video{display:block;max-width:100%}
 /* 모바일 */
 @media (max-width:700px){
   .wrap{padding-inline:20px}
-  .gnb-in{padding:12px 20px;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+  .gnb-in{padding:12px 20px;grid-template-columns:auto minmax(0,1fr);gap:12px}
   .gnb-in>span{display:none}
-  .gnb nav{order:1;gap:20px;font-size:13px}
-  .logo{order:2}
+  .gnb nav{gap:20px;font-size:13px}
   .logo-full{display:none}
   .logo-b{display:block}
   .intro h1{line-height:1.4}
@@ -133,6 +132,6 @@ img,video{display:block;max-width:100%}
   .send{width:100%;justify-content:center}
   .foot-in{padding:56px 20px 32px;gap:40px}
   .foot-logo{width:200px}
-  .foot-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;font-size:13px}
+  .foot-cols{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){.card img{transition:none}}
