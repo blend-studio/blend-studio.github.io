@@ -181,7 +181,9 @@ video,main img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:n
 /* 유튜브 제목·로고·하단 버튼이 보이지 않도록 iframe을 세로 3배로 키우고 가운데만 보이게 */
 .yt iframe{position:absolute;left:0;top:-100%;width:100%;height:300%;border:0;display:block;pointer-events:none}
 .yt-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1;transition:opacity .5s;pointer-events:none}
-.yt.is-on .yt-cover{opacity:0}
+.yt.is-on .yt-cover{opacity:0;transition:opacity .3s}
+.yt:not(.is-on) .yt-cover{transition:none}
+.vp,.vp video,.vp .yt-cover{background:#e6e6e6}
 .cat-media .yt{aspect-ratio:4/3}
 .cat-media .yt iframe{width:177.78%;left:-38.89%}
 .vp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}

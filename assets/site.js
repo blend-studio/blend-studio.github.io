@@ -85,7 +85,19 @@
         video.src = src;
       }
       video.muted = true;
-      video.addEventListener('playing', () => setPaused(box, false));
+      // 첫 프레임이 실제로 그려진 뒤에 덮개(첫 장면 이미지)를 걷어서 검은 화면이 보이지 않게
+      const reveal = () => {
+        if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => box.classList.add('is-on'));
+        else box.classList.add('is-on');
+      };
+      video.addEventListener('playing', () => { setPaused(box, false); reveal(); });
+      // 뒤로/앞으로 가기로 돌아왔을 때: 덮개를 다시 씌우고 처음부터 재생
+      window.addEventListener('pageshow', (ev) => {
+        if (!ev.persisted) return;
+        box.classList.remove('is-on');
+        try { video.currentTime = 0; } catch (_) {}
+        const pp = video.play(); if (pp && pp.catch) pp.catch(() => {});
+      });
       video.addEventListener('pause', () => setPaused(box, true));
       const p = video.play();
       if (p && p.catch) p.catch(() => setPaused(box, true));

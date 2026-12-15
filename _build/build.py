@@ -101,6 +101,7 @@ def stream_embed(src, poster, title, controls=False):
     """사이트에 올린 HLS 스트리밍 영상. 첫 프레임부터 자동재생·끊김 없는 반복, 우클릭 저장 불가(blob 재생)."""
     return (f'<div class="vwrap yt vp{" yt-has-ctl" if controls else ""}">'
             f'<video data-hls="{src}" poster="{poster}" muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" draggable="false" aria-label="{e(title)}"></video>'
+            f'<img class="yt-cover" src="{poster}" alt="" draggable="false">'
             f'{CTL if controls else ""}</div>')
 
 
