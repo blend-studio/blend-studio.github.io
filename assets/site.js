@@ -146,7 +146,7 @@
     if (!a || !a.querySelector('.send-a') || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank') return;
     ev.preventDefault();
     a.classList.add('is-going');
-    setTimeout(() => { location.href = a.href; }, 300);
+    setTimeout(() => { location.href = a.href; }, 450);
   });
   window.addEventListener('pageshow', () => document.querySelectorAll('.is-going').forEach((x) => x.classList.remove('is-going')));
 
