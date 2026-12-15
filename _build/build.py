@@ -112,7 +112,7 @@ def build_home(projects):
     sec = ''
     for i, (label, head, body, media, kind) in enumerate(sections):
         if kind == 'video':
-            m = f'<video src="{media}" poster="{B}/works/{first}/hero-poster.jpg" autoplay muted loop playsinline aria-label="{label} 예시 영상"></video>'
+            m = f'<div class="vwrap"><video src="{media}" poster="{B}/works/{first}/hero-poster.jpg" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{label} 예시 영상"></video></div>'
         else:
             m = f'<img src="{media}" alt="{label} 예시 이미지" loading="lazy">'
         q = urllib.parse.quote(label)
@@ -170,7 +170,7 @@ def build_project(p, prev, nxt):
     parts = []
     v = p.get('video')
     if v:
-        parts.append(f'<video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline aria-label="{e(p["title"])} 영상"></video>')
+        parts.append(f'<div class="vwrap"><video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{e(p["title"])} 영상"></video></div>')
     meta = ' · '.join(p.get('categories', [])) + ' — ' + str(p.get('date', ''))
     parts.append(f'<div><a class="back" href="{B}/works/">← WORKS</a>\n<h1 class="ptl">{e(p["title"])}</h1>\n<p class="meta">{e(meta)}</p></div>')
     if p.get('description'):
