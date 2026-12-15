@@ -169,7 +169,7 @@ def build_home(projects):
 </section>
 '''
     body = f'''<section class="wrap intro">
-<p class="eyebrow">BLEND STUDIO — FASHION · IMAGE · FILM</p>
+<p class="eyebrow">BLEND STUDIO <span class="dash">—</span> FASHION · IMAGE · FILM</p>
 <h1 class="kr">블렌드 스튜디오는
 패션 브랜드의 이미지와 영상을
 섞어 새로운 장면을 만듭니다</h1>
@@ -216,8 +216,8 @@ def build_project(p, prev, nxt):
         parts.append(yt_embed(v['youtube'], p['title'] + ' 영상', base + v['poster'] if v.get('poster') else '', controls=True))
     elif v:
         parts.append(f'<div class="vwrap"><video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{e(p["title"])} 영상"></video></div>')
-    meta = ' · '.join(p.get('categories', [])) + ' — ' + str(p.get('date', ''))
-    parts.append(f'<div><a class="back" href="{B}/works/">← WORKS</a>\n<h1 class="ptl">{e(p["title"])}</h1>\n<p class="meta">{e(meta)}</p></div>')
+    meta = e(' · '.join(p.get('categories', []))) + ' <span class="dash">—</span> ' + e(str(p.get('date', '')))
+    parts.append(f'<div><a class="back" href="{B}/works/">← WORKS</a>\n<h1 class="ptl">{e(p["title"])}</h1>\n<p class="meta">{meta}</p></div>')
     if p.get('description'):
         parts.append(f'<p class="desc kr">{e(p["description"])}</p>')
     rows = ''
