@@ -59,9 +59,9 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="gnb">
 <div class="gnb-in">
-<nav aria-label="주 메뉴">{nav('WORKS', '/works/')}{nav('CONTACT', '/contact/')}</nav>
-<a class="logo" href="{B}/" aria-label="BLEND STUDIO 홈"><img class="logo-full" src="{B}/assets/logo-black.svg" alt="BLEND STUDIO" width="154" height="58"><img class="logo-b" src="{B}/assets/b-icon-black.svg" alt="" width="34" height="34"></a>
 <span></span>
+<a class="logo" href="{B}/" aria-label="BLEND STUDIO 홈"><img class="logo-full" src="{B}/assets/logo-black.svg" alt="BLEND STUDIO" width="154" height="58"><img class="logo-b" src="{B}/assets/b-icon-black.svg" alt="" width="34" height="34"></a>
+<nav aria-label="주 메뉴">{nav('WORKS', '/works/')}{nav('CONTACT', '/contact/')}</nav>
 </div>
 </header>
 <main id="main">
@@ -71,7 +71,6 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 <div class="foot-in">
 <img class="foot-logo" src="{B}/assets/logo-white.svg" alt="BLEND STUDIO" width="154" height="58">
 <div class="foot-cols">
-<div><p class="lab">MENU</p><a href="{B}/works/">Works</a><a href="{B}/contact/">Contact</a></div>
 <div class="kr"><p class="lab">CONTACT</p><span>{e(ADDRESS)}</span><a href="mailto:{EMAIL}">{EMAIL}</a></div>
 </div>
 <div class="foot-bot kr"><span>블렌드 스튜디오 · 대표 길영진</span><span>ⓒ BLEND STUDIO. All rights reserved.</span></div>
