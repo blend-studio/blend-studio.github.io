@@ -89,7 +89,8 @@ def asset_v(name):
         return hashlib.md5(f.read()).hexdigest()[:8]
 
 
-CTL = ('<div class="yt-ctl">'
+CTL = ('<button type="button" class="yt-big" aria-label="재생/일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M4.5 2.5v11l9-5.5z"/></svg></button>'
+       '<div class="yt-ctl">'
        '<button type="button" class="yt-play" aria-label="일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M4 2.5v11l9-5.5z"/></svg></button>'
        '<div class="yt-bar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="yt-fill"></span></div>'
        '<button type="button" class="yt-fs" aria-label="전체화면"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>'
