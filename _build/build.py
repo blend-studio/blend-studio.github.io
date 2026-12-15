@@ -194,7 +194,8 @@ def build_project(p, prev, nxt):
         if not q:
             return f'<span class="{cls}"></span>'
         return f'<a class="{cls}" href="{B}/works/{q["slug"]}/"><span>{label}</span><span class="kr">{e(q["title"])}</span></a>'
-    parts.append(f'<nav class="pn" aria-label="다른 작업">{link(prev, "← PREV", "pv")}{link(nxt, "NEXT →", "nx")}</nav>')
+    if prev or nxt:
+        parts.append(f'<nav class="pn" aria-label="다른 작업">{link(prev, "← PREV", "pv")}{link(nxt, "NEXT →", "nx")}</nav>')
     body = '<div class="wrap detail">\n' + '\n'.join(parts) + '\n</div>'
     write(f'works/{slug}/index.html', page(p['title'], body, 'WORKS', p.get('description', '')[:150]))
 
