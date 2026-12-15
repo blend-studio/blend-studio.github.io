@@ -136,7 +136,9 @@ img,video{display:block;max-width:100%}
 }
 @media (prefers-reduced-motion:reduce){.card img{transition:none}}
 
-/* 영상 보호: 길게 누르기·드래그·선택 막기 */
-video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* 영상·이미지 보호: 길게 누르기·드래그·선택 막기 */
+video,main img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .vwrap{position:relative}
 .vwrap::after{content:"";position:absolute;inset:0}
+.yt{width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.yt iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}

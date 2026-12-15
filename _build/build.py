@@ -169,7 +169,11 @@ def build_project(p, prev, nxt):
     base = f'{B}/works/{slug}/'
     parts = []
     v = p.get('video')
-    if v:
+    if v and v.get('youtube'):
+        yid = e(v['youtube'])
+        q = f'autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={yid}&amp;controls=0&amp;rel=0&amp;playsinline=1&amp;disablekb=1&amp;iv_load_policy=3'
+        parts.append(f'<div class="vwrap yt"><iframe src="https://www.youtube-nocookie.com/embed/{yid}?{q}" title="{e(p["title"])} 영상" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
+    elif v:
         parts.append(f'<div class="vwrap"><video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{e(p["title"])} 영상"></video></div>')
     meta = ' · '.join(p.get('categories', [])) + ' — ' + str(p.get('date', ''))
     parts.append(f'<div><a class="back" href="{B}/works/">← WORKS</a>\n<h1 class="ptl">{e(p["title"])}</h1>\n<p class="meta">{e(meta)}</p></div>')
