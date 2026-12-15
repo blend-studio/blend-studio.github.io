@@ -54,7 +54,7 @@ img,video{display:block;max-width:100%}
 .empty{margin:0;color:#555}
 
 /* 프로젝트 상세 */
-.detail{padding-block:clamp(32px,5vw,72px) clamp(80px,9vw,120px);display:flex;flex-direction:column;gap:clamp(28px,3.5vw,48px)}
+.detail{padding-block:clamp(32px,5vw,72px) clamp(64px,8vw,112px);display:flex;flex-direction:column;gap:clamp(28px,3.5vw,48px)}
 .hero{width:100%;aspect-ratio:16/9;background:#eee;object-fit:cover}
 .back{font-size:13px;letter-spacing:.12em;text-decoration:none}
 .ptl{margin:12px 0;font-size:clamp(32px,5vw,72px);font-weight:500;letter-spacing:-.03em;line-height:1.1}
@@ -70,7 +70,7 @@ img,video{display:block;max-width:100%}
 .credit dl{margin:0;border-top:1px solid #000}
 .credit dl div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;border-bottom:1px solid #000;padding:8px 0}
 .credit dd{margin:0}
-.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-top:1px solid #000;padding-top:24px}
+.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .pn a{text-decoration:none;display:flex;flex-direction:column;gap:6px}
 .pn a span:first-child{font-size:12px;letter-spacing:.14em}
 .pn a span:last-child{font-size:clamp(15px,1.4vw,18px)}
