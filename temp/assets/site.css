@@ -93,21 +93,25 @@ img,video{display:block;max-width:100%}
 .send{justify-self:start;justify-content:center;min-height:56px;min-width:200px;padding:0 40px;font-family:'Space Grotesk',sans-serif}
 .send-t{display:inline-flex;align-items:center}
 /* 화살표 버튼: 글자+화살표를 한 덩어리로 가운데. 올리면 색 반전 + 화살표 살짝 이동, 누르면 화살표가 밀려나며 사라짐 */
-.send-a{display:inline-block;margin-left:12px;letter-spacing:0}
+/* 글자 잉크를 박스 세로 가운데에 맞추는 보정(서체별 측정값) */
+.send-l{position:relative;top:.04em}
+.kr .send-l{top:.085em}
+.send .send-l{top:0}
+.send-a{position:relative;top:0;display:block;flex:none;width:15px;height:10px;margin-left:12px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.2}
 .btn,.btn-line{overflow:hidden;transition:background-color .25s,color .25s}
 .btn{border:1px solid #000}
 .btn-line{background:#fff;color:#000}
 /* 화살표는 박스 안에서만 보임: 오른쪽으로 빠져나가 사라지고, 제자리에 다시 나타남 (되돌아오는 움직임 없음) */
-@keyframes arr-loop{0%{transform:translateX(0)}45%{transform:translateX(120px)}46%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
-@keyframes arr-out{from{transform:translateX(0)}to{transform:translateX(120px)}}
+@keyframes arr-loop{0%{transform:translateX(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.8,.5)}58%{transform:translateX(80px);opacity:1}58.1%{transform:translateX(0);opacity:0;animation-timing-function:ease-out}100%{transform:translateX(0);opacity:1}}
+@keyframes arr-out{from{transform:translateX(0)}to{transform:translateX(80px)}}
 @media (hover:hover){
   .btn:hover{background:#fff;color:#000}
   .btn-line:hover{background:#000;color:#fff}
-  .btn:hover .send-a,.btn-line:hover .send-a{animation:arr-loop .9s cubic-bezier(.5,0,.3,1)}
+  .btn:hover .send-a,.btn-line:hover .send-a{animation:arr-loop 1.2s linear}
 }
 .btn.is-going,.btn:active{background:#fff;color:#000}
 .btn-line.is-going,.btn-line:active{background:#000;color:#fff}
-.btn.is-going .send-a,.btn-line.is-going .send-a{animation:arr-out .32s cubic-bezier(.5,0,.75,0) forwards}
+.btn.is-going .send-a,.btn-line.is-going .send-a{animation:arr-out .6s cubic-bezier(.55,0,.8,.4) forwards}
 .note{margin:0;font-size:14px}
 .loc{grid-column:1/-1;display:flex;flex-direction:column;gap:20px}
 .loc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;border-top:1px solid #000;padding-top:20px}
