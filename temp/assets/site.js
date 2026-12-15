@@ -146,7 +146,7 @@
     if (!a || !a.querySelector('.send-a') || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank') return;
     ev.preventDefault();
     a.classList.add('is-going');
-    setTimeout(() => { location.href = a.href; }, 260);
+    setTimeout(() => { location.href = a.href; }, 300);
   });
   window.addEventListener('pageshow', () => document.querySelectorAll('.is-going').forEach((x) => x.classList.remove('is-going')));
 
@@ -193,6 +193,8 @@
         '',
         String(d.get('message')),
       ].join('\n');
+      const sb = form.querySelector('.send');
+      if (sb) { sb.classList.add('is-going'); setTimeout(() => sb.classList.remove('is-going'), 1200); }
       location.href = `mailto:rgbblend@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       const note = form.querySelector('.note');
       if (note) note.textContent = '메일 앱이 열리면 내용을 확인하고 보내주세요. 열리지 않으면 rgbblend@gmail.com 으로 직접 보내주세요.';
