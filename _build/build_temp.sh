@@ -11,7 +11,7 @@ mkdir -p "$DEST/assets"
 cp "$SRC"/assets/* "$DEST/assets/"
 for d in "$SRC"/works/*/; do
   slug=$(basename "$d")
-  for f in images hero.mp4 hero-poster.jpg thumbnail.jpg; do
+  for f in images stream hero.mp4 hero-poster.jpg thumbnail.jpg; do
     [ -e "$d$f" ] && cp -r "$d$f" "$DEST/works/$slug/"
   done
 done

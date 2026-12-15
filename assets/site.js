@@ -4,84 +4,128 @@
   document.addEventListener('dragstart', (ev) => { if (ev.target.closest('img, video')) ev.preventDefault(); });
   document.addEventListener('contextmenu', (ev) => { if (ev.target.closest('video, .vwrap, img')) ev.preventDefault(); });
 
-  // 유튜브 영상: 유튜브 기본 화면은 가리고 자체 컨트롤(재생/정지·진행바·전체화면)로 움직입니다
+  // 상단 영상: 자체 컨트롤(재생/정지·진행바·전체화면)
+  const ASSETS = new URL('.', document.currentScript ? document.currentScript.src : location.href).href;
+  const wire = (box, api) => {
+    const bar = box.querySelector('.yt-bar');
+    if (!bar) return;
+    const fill = box.querySelector('.yt-fill');
+    const playBtn = box.querySelector('.yt-play');
+    const fsBtn = box.querySelector('.yt-fs');
+    let dragging = false;
+    const toggle = () => { if (box.classList.contains('is-paused')) api.play(); else api.pause(); };
+    const tick = () => {
+      if (!dragging) {
+        const d = api.duration() || 0;
+        const pct = d ? (api.time() / d) * 100 : 0;
+        fill.style.width = pct + '%';
+        bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    const seekAt = (x) => {
+      const r = bar.getBoundingClientRect();
+      const f = Math.min(1, Math.max(0, (x - r.left) / r.width));
+      fill.style.width = f * 100 + '%';
+      const d = api.duration();
+      if (d) api.seek(f * d);
+    };
+    bar.addEventListener('pointerdown', (ev) => { dragging = true; bar.setPointerCapture(ev.pointerId); seekAt(ev.clientX); });
+    bar.addEventListener('pointermove', (ev) => { if (dragging) seekAt(ev.clientX); });
+    const end = () => { dragging = false; };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+    bar.addEventListener('keydown', (ev) => {
+      const step = ev.key === 'ArrowRight' ? 3 : ev.key === 'ArrowLeft' ? -3 : 0;
+      if (step) { ev.preventDefault(); api.seek(Math.max(0, api.time() + step)); }
+    });
+    playBtn.addEventListener('click', (ev) => { ev.stopPropagation(); toggle(); });
+    // 화면을 누르면 재생/정지 (터치 기기에서는 첫 터치에 컨트롤만 보여줌)
+    let hideT = 0;
+    box.addEventListener('click', (ev) => {
+      if (ev.target.closest('.yt-ctl')) return;
+      if (matchMedia('(hover: none)').matches && !box.classList.contains('show-ctl')) box.classList.add('show-ctl');
+      else toggle();
+      clearTimeout(hideT);
+      hideT = setTimeout(() => box.classList.remove('show-ctl'), 3000);
+    });
+    // 전체화면: 지원하면 실제 전체화면, 아이폰처럼 안 되면 화면 꽉 채우기
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const unfill = () => { box.classList.remove('is-full'); document.body.style.overflow = ''; };
+    fsBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      if (box.classList.contains('is-full')) { unfill(); return; }
+      const req = box.requestFullscreen || box.webkitRequestFullscreen;
+      if (req) req.call(box);
+      else { box.classList.add('is-full'); document.body.style.overflow = 'hidden'; }
+    });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && box.classList.contains('is-full')) unfill(); });
+  };
+  const setPaused = (box, v) => {
+    box.classList.toggle('is-paused', v);
+    const b = box.querySelector('.yt-play');
+    if (b) b.setAttribute('aria-label', v ? '재생' : '일시정지');
+  };
+
+  // 사이트에 올린 HLS 스트리밍 영상
+  const vps = [...document.querySelectorAll('.vp video[data-hls]')];
+  if (vps.length) {
+    const attach = (video) => {
+      const box = video.closest('.vp');
+      const src = new URL(video.dataset.hls, location.href).href;
+      if (window.Hls && window.Hls.isSupported()) {
+        const hls = new window.Hls({ startPosition: 0, capLevelToPlayerSize: true });
+        hls.loadSource(src);
+        hls.attachMedia(video);
+      } else {
+        video.src = src;
+      }
+      video.muted = true;
+      video.addEventListener('playing', () => setPaused(box, false));
+      video.addEventListener('pause', () => setPaused(box, true));
+      const p = video.play();
+      if (p && p.catch) p.catch(() => setPaused(box, true));
+      wire(box, {
+        play: () => video.play(),
+        pause: () => video.pause(),
+        time: () => video.currentTime || 0,
+        duration: () => (isFinite(video.duration) ? video.duration : 0),
+        seek: (t) => { video.currentTime = t; },
+      });
+    };
+    const native = vps[0].canPlayType('application/vnd.apple.mpegurl') && !(window.MediaSource || window.ManagedMediaSource);
+    if (native) vps.forEach(attach);
+    else {
+      const tag = document.createElement('script');
+      tag.src = ASSETS + 'hls.light.min.js';
+      tag.onload = () => vps.forEach(attach);
+      tag.onerror = () => vps.forEach(attach);
+      document.head.appendChild(tag);
+    }
+  }
+
+  // 유튜브 영상 (stream이 없는 프로젝트용): 유튜브 기본 화면은 잘라서 가림
   const yts = [...document.querySelectorAll('.yt[data-yt]')];
   if (yts.length) {
     const setup = () => yts.forEach((box) => {
-      const iframe = box.querySelector('iframe');
-      const bar = box.querySelector('.yt-bar');
-      const fill = box.querySelector('.yt-fill');
-      const playBtn = box.querySelector('.yt-play');
-      const fsBtn = box.querySelector('.yt-fs');
-      let player = null;
-      let dragging = false;
-      const paused = () => box.classList.contains('is-paused');
-      const setPaused = (v) => {
-        box.classList.toggle('is-paused', v);
-        if (playBtn) playBtn.setAttribute('aria-label', v ? '재생' : '일시정지');
-      };
-      const toggle = () => { if (!player) return; if (paused()) player.playVideo(); else player.pauseVideo(); };
-      player = new YT.Player(iframe, {
+      const player = new YT.Player(box.querySelector('iframe'), {
         events: {
           onReady: () => { player.mute(); player.seekTo(0, true); player.playVideo(); },
           onStateChange: (ev) => {
-            if (ev.data === YT.PlayerState.PLAYING) { box.classList.add('is-on'); setPaused(false); }
-            else if (ev.data === YT.PlayerState.PAUSED) setPaused(true);
+            if (ev.data === YT.PlayerState.PLAYING) { box.classList.add('is-on'); setPaused(box, false); }
+            else if (ev.data === YT.PlayerState.PAUSED) setPaused(box, true);
             else if (ev.data === YT.PlayerState.ENDED) { player.seekTo(0, true); player.playVideo(); }
           },
         },
       });
-      if (!bar) return;
-      const tick = () => {
-        if (player && player.getDuration && !dragging) {
-          const d = player.getDuration() || 0;
-          const pct = d ? (player.getCurrentTime() / d) * 100 : 0;
-          fill.style.width = pct + '%';
-          bar.setAttribute('aria-valuenow', String(Math.round(pct)));
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      const seekAt = (x) => {
-        const r = bar.getBoundingClientRect();
-        const f = Math.min(1, Math.max(0, (x - r.left) / r.width));
-        fill.style.width = f * 100 + '%';
-        const d = player && player.getDuration ? player.getDuration() : 0;
-        if (d) player.seekTo(f * d, true);
-      };
-      bar.addEventListener('pointerdown', (ev) => { dragging = true; bar.setPointerCapture(ev.pointerId); seekAt(ev.clientX); });
-      bar.addEventListener('pointermove', (ev) => { if (dragging) seekAt(ev.clientX); });
-      const end = () => { dragging = false; };
-      bar.addEventListener('pointerup', end);
-      bar.addEventListener('pointercancel', end);
-      bar.addEventListener('keydown', (ev) => {
-        if (!player || !player.getDuration) return;
-        const step = ev.key === 'ArrowRight' ? 3 : ev.key === 'ArrowLeft' ? -3 : 0;
-        if (step) { ev.preventDefault(); player.seekTo(Math.max(0, player.getCurrentTime() + step), true); }
-      });
-      playBtn.addEventListener('click', (ev) => { ev.stopPropagation(); toggle(); });
-      // 화면을 누르면 재생/정지 (터치 기기에서는 첫 터치에 컨트롤만 보여줌)
-      let hideT = 0;
-      box.addEventListener('click', (ev) => {
-        if (ev.target.closest('.yt-ctl')) return;
-        if (matchMedia('(hover: none)').matches && !box.classList.contains('show-ctl')) {
-          box.classList.add('show-ctl');
-        } else toggle();
-        clearTimeout(hideT);
-        hideT = setTimeout(() => box.classList.remove('show-ctl'), 3000);
-      });
-      // 전체화면: 지원하면 실제 전체화면, 아이폰처럼 안 되면 화면 꽉 채우기
-      const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-      fsBtn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-        if (box.classList.contains('is-full')) { box.classList.remove('is-full'); document.body.style.overflow = ''; return; }
-        const req = box.requestFullscreen || box.webkitRequestFullscreen;
-        if (req) req.call(box);
-        else { box.classList.add('is-full'); document.body.style.overflow = 'hidden'; }
-      });
-      document.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Escape' && box.classList.contains('is-full')) { box.classList.remove('is-full'); document.body.style.overflow = ''; }
+      wire(box, {
+        play: () => player.playVideo && player.playVideo(),
+        pause: () => player.pauseVideo && player.pauseVideo(),
+        time: () => (player.getCurrentTime ? player.getCurrentTime() : 0),
+        duration: () => (player.getDuration ? player.getDuration() : 0),
+        seek: (t) => player.seekTo && player.seekTo(t, true),
       });
     });
     if (window.YT && window.YT.Player) setup();

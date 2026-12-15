@@ -89,18 +89,26 @@ def asset_v(name):
         return hashlib.md5(f.read()).hexdigest()[:8]
 
 
+CTL = ('<div class="yt-ctl">'
+       '<button type="button" class="yt-play" aria-label="일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M4 2.5v11l9-5.5z"/></svg></button>'
+       '<div class="yt-bar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="yt-fill"></span></div>'
+       '<button type="button" class="yt-fs" aria-label="전체화면"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>'
+       '</div>')
+
+
+def stream_embed(src, poster, title, controls=False):
+    """사이트에 올린 HLS 스트리밍 영상. 첫 프레임부터 자동재생·끊김 없는 반복, 우클릭 저장 불가(blob 재생)."""
+    return (f'<div class="vwrap yt vp{" yt-has-ctl" if controls else ""}">'
+            f'<video data-hls="{src}" poster="{poster}" muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" draggable="false" aria-label="{e(title)}"></video>'
+            f'{CTL if controls else ""}</div>')
+
+
 def yt_embed(yid, title, poster='', controls=False):
     """유튜브 기본 화면(제목·로고·버튼)은 잘라내 숨기고, 필요하면 자체 컨트롤(재생/정지·진행바·전체화면)을 붙입니다."""
     yid = e(yid)
     q = f'autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={yid}&amp;controls=0&amp;rel=0&amp;playsinline=1&amp;disablekb=1&amp;iv_load_policy=3&amp;fs=0&amp;enablejsapi=1'
     cover = f'<img class="yt-cover" src="{poster}" alt="" draggable="false">' if poster else '<span class="yt-cover"></span>'
-    ctl = ''
-    if controls:
-        ctl = ('<div class="yt-ctl">'
-               '<button type="button" class="yt-play" aria-label="일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M4 2.5v11l9-5.5z"/></svg></button>'
-               '<div class="yt-bar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="yt-fill"></span></div>'
-               '<button type="button" class="yt-fs" aria-label="전체화면"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>'
-               '</div>')
+    ctl = CTL if controls else ''
     return (f'<div class="vwrap yt{" yt-has-ctl" if controls else ""}" data-yt="{yid}">'
             f'<iframe src="https://www.youtube-nocookie.com/embed/{yid}?{q}" title="{e(title)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>'
             f'{cover}{ctl}</div>')
@@ -135,8 +143,11 @@ def build_home(projects):
     ]
     sec = ''
     for i, (label, head, body, media, kind) in enumerate(sections):
-        yv = (projects[0].get('video') or {}).get('youtube') if projects else None
-        if kind == 'video' and yv:
+        pv = (projects[0].get('video') or {}) if projects else {}
+        yv = pv.get('youtube')
+        if kind == 'video' and pv.get('stream'):
+            m = stream_embed(f'{B}/works/{first}/{pv["stream"]}', f'{B}/works/{first}/hero-poster.jpg', label + ' 예시 영상')
+        elif kind == 'video' and yv:
             m = yt_embed(yv, label + ' 예시 영상', f'{B}/works/{first}/hero-poster.jpg')
         elif kind == 'video':
             m = f'<div class="vwrap"><video src="{media}" poster="{B}/works/{first}/hero-poster.jpg" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{label} 예시 영상"></video></div>'
@@ -196,7 +207,9 @@ def build_project(p, prev, nxt):
     base = f'{B}/works/{slug}/'
     parts = []
     v = p.get('video')
-    if v and v.get('youtube'):
+    if v and v.get('stream'):
+        parts.append(stream_embed(base + v['stream'], base + v.get('poster', ''), p['title'] + ' 영상', controls=True))
+    elif v and v.get('youtube'):
         parts.append(yt_embed(v['youtube'], p['title'] + ' 영상', base + v['poster'] if v.get('poster') else '', controls=True))
     elif v:
         parts.append(f'<div class="vwrap"><video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback draggable="false" oncontextmenu="return false" aria-label="{e(p["title"])} 영상"></video></div>')
