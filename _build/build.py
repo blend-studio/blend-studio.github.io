@@ -10,6 +10,9 @@ import os
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# BASE: 사이트가 하위 경로에 있을 때(예: /temp). OUT: 결과를 쓸 폴더
+B = os.environ.get('BASE', '').rstrip('/')
+OUT = os.environ.get('OUT', ROOT)
 SITE = 'https://blend-studio.github.io'
 EMAIL = 'rgbblend@gmail.com'
 ADDRESS = '서울시 서초구 강남대로39길 6-7, 146호'
@@ -36,7 +39,7 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
     full = 'BLEND STUDIO' if not title else f'{title} — BLEND STUDIO'
     def nav(label, href):
         cur = ' aria-current="page"' if label == active else ''
-        return f'<a href="{href}"{cur}>{label}</a>'
+        return f'<a href="{B}{href}"{cur}>{label}</a>'
     return f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -46,18 +49,18 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 <meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(full)}">
 <meta property="og:description" content="{e(desc)}">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{B}/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="{B}/assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="gnb">
 <div class="gnb-in">
 <nav aria-label="주 메뉴">{nav('WORKS', '/works/')}{nav('CONTACT', '/contact/')}</nav>
-<a class="logo" href="/" aria-label="BLEND STUDIO 홈"><img class="logo-full" src="/assets/logo-black.svg" alt="BLEND STUDIO" width="154" height="58"><img class="logo-b" src="/assets/b-icon-black.svg" alt="" width="34" height="34"></a>
+<a class="logo" href="{B}/" aria-label="BLEND STUDIO 홈"><img class="logo-full" src="{B}/assets/logo-black.svg" alt="BLEND STUDIO" width="154" height="58"><img class="logo-b" src="{B}/assets/b-icon-black.svg" alt="" width="34" height="34"></a>
 <span></span>
 </div>
 </header>
@@ -66,22 +69,22 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 </main>
 <footer class="foot">
 <div class="foot-in">
-<img class="foot-logo" src="/assets/logo-white.svg" alt="BLEND STUDIO" width="154" height="58">
+<img class="foot-logo" src="{B}/assets/logo-white.svg" alt="BLEND STUDIO" width="154" height="58">
 <div class="foot-cols">
-<div><p class="lab">MENU</p><a href="/works/">Works</a><a href="/contact/">Contact</a></div>
+<div><p class="lab">MENU</p><a href="{B}/works/">Works</a><a href="{B}/contact/">Contact</a></div>
 <div class="kr"><p class="lab">CONTACT</p><span>{e(ADDRESS)}</span><a href="mailto:{EMAIL}">{EMAIL}</a></div>
 </div>
 <div class="foot-bot kr"><span>블렌드 스튜디오 · 대표 길영진</span><span>ⓒ BLEND STUDIO. All rights reserved.</span></div>
 </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="{B}/assets/site.js" defer></script>
 </body>
 </html>
 '''
 
 
 def write(rel, text):
-    path = os.path.join(ROOT, rel)
+    path = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(text)
 
@@ -103,14 +106,14 @@ def card_cats(p):
 def build_home(projects):
     first = projects[0]['slug'] if projects else ''
     sections = [
-        ('PRODUCT IMAGE', '상품의 첫인상을\n가장 정확하게', '브랜드의 무드에 맞춘 상품 촬영과 리터칭으로\n온라인 스토어와 캠페인에 바로 쓰는 이미지를 만듭니다.', f'/works/{first}/images/{first.split("-")[0]}-03.jpg', 'img'),
-        ('AI IMAGE', '촬영 없이도\n모델과 장면을', 'AI Face Swap과 생성 이미지로 모델 컷, 배경, 시즌 비주얼을\n빠르고 일관되게 확장합니다.', f'/works/{first}/images/{first.split("-")[0]}-01.jpg', 'img'),
-        ('FASHION FILM', '움직임으로\n완성되는 룩', '룩북 영상, 숏폼, 캠페인 필름까지\n브랜드의 시즌을 영상으로 전합니다.', f'/works/{first}/hero.mp4', 'video'),
+        ('PRODUCT IMAGE', '상품의 첫인상을\n가장 정확하게', '브랜드의 무드에 맞춘 상품 촬영과 리터칭으로\n온라인 스토어와 캠페인에 바로 쓰는 이미지를 만듭니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-03.jpg', 'img'),
+        ('AI IMAGE', '촬영 없이도\n모델과 장면을', 'AI Face Swap과 생성 이미지로 모델 컷, 배경, 시즌 비주얼을\n빠르고 일관되게 확장합니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-01.jpg', 'img'),
+        ('FASHION FILM', '움직임으로\n완성되는 룩', '룩북 영상, 숏폼, 캠페인 필름까지\n브랜드의 시즌을 영상으로 전합니다.', f'{B}/works/{first}/hero.mp4', 'video'),
     ]
     sec = ''
     for i, (label, head, body, media, kind) in enumerate(sections):
         if kind == 'video':
-            m = f'<video src="{media}" poster="/works/{first}/hero-poster.jpg" autoplay muted loop playsinline aria-label="{label} 예시 영상"></video>'
+            m = f'<video src="{media}" poster="{B}/works/{first}/hero-poster.jpg" autoplay muted loop playsinline aria-label="{label} 예시 영상"></video>'
         else:
             m = f'<img src="{media}" alt="{label} 예시 이미지" loading="lazy">'
         q = urllib.parse.quote(label)
@@ -119,7 +122,7 @@ def build_home(projects):
 <div class="cat-txt">
 <h2 class="kr">{e(head)}</h2>
 <p class="kr">{e(body)}</p>
-<a class="btn-line" href="/works/?c={q}">{label} →</a>
+<a class="btn-line" href="{B}/works/?c={q}">{label} →</a>
 </div>
 <div class="cat-media">{m}</div>
 </div>
@@ -130,13 +133,13 @@ def build_home(projects):
 <h1 class="kr">블렌드 스튜디오는
 패션 브랜드의 이미지와 영상을
 섞어 새로운 장면을 만듭니다</h1>
-<a class="btn" href="/works/">SHOW MORE →</a>
+<a class="btn" href="{B}/works/">SHOW MORE →</a>
 </section>
 {sec}<section class="outro">
 <div class="wrap outro-in">
 <p class="kr">새 시즌을 준비하고 있다면,
 블렌드 스튜디오와 이야기해 보세요.</p>
-<a class="btn kr" href="/contact/">작업 의뢰하기 →</a>
+<a class="btn kr" href="{B}/contact/">작업 의뢰하기 →</a>
 </div>
 </section>'''
     write('index.html', page('', body))
@@ -147,8 +150,8 @@ def build_works(projects):
     cards = ''
     for p in projects:
         cats = ' '.join(c.replace(' ', '_') for c in card_cats(p))
-        cards += f'''<a class="card" href="/works/{p["slug"]}/" data-cats="{cats}">
-<img src="/works/{p["slug"]}/{p.get("thumbnail", "thumbnail.jpg")}" alt="" loading="lazy" width="960" height="1200">
+        cards += f'''<a class="card" href="{B}/works/{p["slug"]}/" data-cats="{cats}">
+<img src="{B}/works/{p["slug"]}/{p.get("thumbnail", "thumbnail.jpg")}" alt="" loading="lazy" width="960" height="1200">
 <h2>{e(p["title"])}</h2>
 </a>
 '''
@@ -164,13 +167,13 @@ def build_works(projects):
 
 def build_project(p, prev, nxt):
     slug = p['slug']
-    base = f'/works/{slug}/'
+    base = f'{B}/works/{slug}/'
     parts = []
     v = p.get('video')
     if v:
         parts.append(f'<video class="hero" src="{base}{v["file"]}" poster="{base}{v.get("poster", "")}" autoplay muted loop playsinline aria-label="{e(p["title"])} 영상"></video>')
     meta = ' · '.join(p.get('categories', [])) + ' — ' + str(p.get('date', ''))
-    parts.append(f'<div><a class="back" href="/works/">← WORKS</a>\n<h1 class="ptl">{e(p["title"])}</h1>\n<p class="meta">{e(meta)}</p></div>')
+    parts.append(f'<div><a class="back" href="{B}/works/">← WORKS</a>\n<h1 class="ptl">{e(p["title"])}</h1>\n<p class="meta">{e(meta)}</p></div>')
     if p.get('description'):
         parts.append(f'<p class="desc kr">{e(p["description"])}</p>')
     rows = ''
@@ -190,7 +193,7 @@ def build_project(p, prev, nxt):
     def link(q, label, cls):
         if not q:
             return f'<span class="{cls}"></span>'
-        return f'<a class="{cls}" href="/works/{q["slug"]}/"><span>{label}</span><span class="kr">{e(q["title"])}</span></a>'
+        return f'<a class="{cls}" href="{B}/works/{q["slug"]}/"><span>{label}</span><span class="kr">{e(q["title"])}</span></a>'
     parts.append(f'<nav class="pn" aria-label="다른 작업">{link(prev, "← PREV", "pv")}{link(nxt, "NEXT →", "nx")}</nav>')
     body = '<div class="wrap detail">\n' + '\n'.join(parts) + '\n</div>'
     write(f'works/{slug}/index.html', page(p['title'], body, 'WORKS', p.get('description', '')[:150]))
@@ -224,7 +227,7 @@ def build_contact():
 
 
 def build_404():
-    body = '<div class="wrap page"><h1 class="ttl">404</h1><p class="kr">페이지를 찾을 수 없습니다. <a href="/">홈으로</a></p></div>'
+    body = f'<div class="wrap page"><h1 class="ttl">404</h1><p class="kr">페이지를 찾을 수 없습니다. <a href="{B}/">홈으로</a></p></div>'
     write('404.html', page('404', body))
 
 
