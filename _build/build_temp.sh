@@ -15,5 +15,6 @@ for d in "$SRC"/works/*/; do
     [ -e "$d$f" ] && cp -r "$d$f" "$DEST/works/$slug/"
   done
 done
+[ -d "$SRC/_concepts" ] && mkdir -p "$DEST/concepts" && cp "$SRC"/_concepts/index.html "$DEST/concepts/"
 find "$DEST" -name '*.html' -exec sed -i 's|<meta name="viewport" content="width=device-width,initial-scale=1">|&\n<meta name="robots" content="noindex">|' {} +
 echo "temp preview built at $DEST"
