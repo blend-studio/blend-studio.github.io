@@ -140,9 +140,10 @@ def card_cats(p):
 def build_home(projects):
     first = projects[0]['slug'] if projects else ''
     sections = [
-        ('PRODUCT IMAGE', '상품의 첫인상을\n가장 정확하게', '브랜드의 무드에 맞춘 상품 촬영과 리터칭으로\n온라인 스토어와 캠페인에 바로 쓰는 이미지를 만듭니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-03.jpg', 'img'),
-        ('AI IMAGE', '촬영 없이도\n모델과 장면을', 'AI Face Swap과 생성 이미지로 모델 컷, 배경, 시즌 비주얼을\n빠르고 일관되게 확장합니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-01.jpg', 'img'),
-        ('FASHION FILM', '움직임으로\n완성되는 룩', '룩북 영상, 숏폼, 캠페인 필름까지\n브랜드의 시즌을 영상으로 전합니다.', f'{B}/works/{first}/hero.mp4', 'video'),
+        ('PRODUCT IMAGE', '상품이 가장\n잘 보이는 한 컷', '브랜드 무드에 맞춘 촬영과 리터칭으로\n상세페이지, 스토어, 캠페인에 바로 쓰는 이미지를 만듭니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-03.jpg', 'img'),
+        ('AI IMAGE', '브랜드의 얼굴을\nAI로 만듭니다', '실제 모델로 촬영한 뒤, 브랜드에 어울리는 얼굴을 AI로 만들어 제안합니다.\n확정된 얼굴을 모든 컷에 스왑해 시즌 내내 같은 인상으로 이어갑니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-01.jpg', 'img'),
+        ('FASHION FILM', '움직일 때\n완성되는 룩', '룩북 영상, 숏폼, 캠페인 필름까지\n시즌의 분위기를 영상으로 담습니다.', f'{B}/works/{first}/hero.mp4', 'video'),
+        ('HOME SHOPPING', '방송에 필요한 비주얼을\n한 번에', '촬영부터 AI 이미지, CTA 그래픽까지\n홈쇼핑 방송에 들어가는 비주얼을 한 팀에서 준비합니다.', f'{B}/works/{first}/images/{first.split("-")[0]}-07.jpg', 'img'),
     ]
     sec = ''
     for i, (label, head, body, media, kind) in enumerate(sections):
@@ -170,14 +171,14 @@ def build_home(projects):
 '''
     body = f'''<section class="wrap intro">
 <p class="eyebrow">BLEND STUDIO <span class="dash">—</span> FASHION · IMAGE · FILM</p>
-<h1 class="kr">블렌드 스튜디오는
-패션 브랜드의 이미지와 영상을
-섞어 새로운 장면을 만듭니다</h1>
+<h1 class="kr">촬영과 AI를 블렌드해
+패션 브랜드에 꼭 맞는
+이미지와 영상을 만듭니다</h1>
 <a class="btn" href="{B}/works/"><span class="send-t"><span class="send-l">SHOW MORE</span><span class="send-ac"><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg><svg class="send-a send-g" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></span></a>
 </section>
 {sec}<section class="outro">
 <div class="wrap outro-in">
-<p class="kr">새 시즌을 준비하고 있다면,
+<p class="kr">다음 시즌을 준비하고 있다면,
 블렌드 스튜디오와 이야기해 보세요.</p>
 <a class="btn kr" href="{B}/contact/"><span class="send-t"><span class="send-l">작업 의뢰하기</span><span class="send-ac"><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg><svg class="send-a send-g" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></span></a>
 </div>
