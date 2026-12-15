@@ -21,9 +21,9 @@ img,video{display:block;max-width:100%}
 .logo-b{display:none;height:30px;width:auto}
 
 /* 버튼 */
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;background:#000;color:#fff;text-decoration:none;font-size:13px;letter-spacing:.16em;font-weight:400;border:0;cursor:pointer;font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 52px;background:#000;color:#fff;text-decoration:none;font-size:13px;letter-spacing:.16em;font-weight:400;border:0;cursor:pointer;font-family:inherit}
 .btn:hover{color:#fff;background:#222}
-.btn-line{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:1px solid #000;text-decoration:none;font-size:13px;letter-spacing:.14em;font-weight:400;align-self:flex-start}
+.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 46px;border:1px solid #000;text-decoration:none;font-size:13px;letter-spacing:.14em;font-weight:400;align-self:flex-start}
 
 /* 홈 */
 .intro{padding-block:clamp(72px,12vw,160px) clamp(56px,9vw,120px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(28px,4vw,48px)}

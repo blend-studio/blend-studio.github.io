@@ -160,7 +160,7 @@ def build_home(projects):
 <div class="cat-txt">
 <h2 class="kr">{e(head)}</h2>
 <p class="kr">{e(body)}</p>
-<a class="btn-line" href="{B}/works/?c={q}">{label} →</a>
+<a class="btn-line" href="{B}/works/?c={q}"><span class="send-t">{label}<span class="send-a" aria-hidden="true">→</span></span></a>
 </div>
 <div class="cat-media">{m}</div>
 </div>
@@ -171,13 +171,13 @@ def build_home(projects):
 <h1 class="kr">블렌드 스튜디오는
 패션 브랜드의 이미지와 영상을
 섞어 새로운 장면을 만듭니다</h1>
-<a class="btn" href="{B}/works/">SHOW MORE →</a>
+<a class="btn" href="{B}/works/"><span class="send-t">SHOW MORE<span class="send-a" aria-hidden="true">→</span></span></a>
 </section>
 {sec}<section class="outro">
 <div class="wrap outro-in">
 <p class="kr">새 시즌을 준비하고 있다면,
 블렌드 스튜디오와 이야기해 보세요.</p>
-<a class="btn kr" href="{B}/contact/">작업 의뢰하기 →</a>
+<a class="btn kr" href="{B}/contact/"><span class="send-t">작업 의뢰하기<span class="send-a" aria-hidden="true">→</span></span></a>
 </div>
 </section>'''
     write('index.html', page('', body))
@@ -248,7 +248,7 @@ def build_contact():
 <div class="c-head">
 <h1 class="ttl">Contact</h1>
 <p class="lead">Please feel free to contact us.<br>or <a class="plain" href="mailto:{EMAIL}">{EMAIL}</a></p>
-<p class="kr sub">작업 의뢰와 문의를 남겨주시면 2영업일 안에 회신드립니다.</p>
+<p class="kr sub">문의를 남겨주시면 신속하게 회신 드리겠습니다.</p>
 </div>
 <form class="c-form kr" id="contact-form">
 <label>Name *<input class="f" name="name" type="text" required autocomplete="name"></label>
