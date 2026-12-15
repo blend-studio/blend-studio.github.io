@@ -23,7 +23,7 @@
       const toggle = () => { if (!player) return; if (paused()) player.playVideo(); else player.pauseVideo(); };
       player = new YT.Player(iframe, {
         events: {
-          onReady: () => { player.mute(); player.playVideo(); },
+          onReady: () => { player.mute(); player.seekTo(0, true); player.playVideo(); },
           onStateChange: (ev) => {
             if (ev.data === YT.PlayerState.PLAYING) { box.classList.add('is-on'); setPaused(false); }
             else if (ev.data === YT.PlayerState.PAUSED) setPaused(true);

@@ -53,7 +53,7 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{B}/assets/site.css">
+<link rel="stylesheet" href="{B}/assets/site.css?v={asset_v('site.css')}">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -76,10 +76,17 @@ def page(title, body, active='', desc='BLEND STUDIO — 패션 브랜드의 상�
 <div class="foot-bot kr"><span>블렌드 스튜디오 · 대표 길영진</span><span>ⓒ BLEND STUDIO. All rights reserved.</span></div>
 </div>
 </footer>
-<script src="{B}/assets/site.js" defer></script>
+<script src="{B}/assets/site.js?v={asset_v('site.js')}" defer></script>
 </body>
 </html>
 '''
+
+
+def asset_v(name):
+    """브라우저가 예전 CSS/JS를 캐시해 두지 않도록 파일 내용으로 버전 표시"""
+    import hashlib
+    with open(os.path.join(ROOT, 'assets', name), 'rb') as f:
+        return hashlib.md5(f.read()).hexdigest()[:8]
 
 
 def yt_embed(yid, title, poster='', controls=False):
