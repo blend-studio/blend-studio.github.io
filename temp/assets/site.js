@@ -140,6 +140,16 @@
     }
   }
 
+  // 화살표 버튼: 누르면 화살표가 옆으로 밀려나며 사라진 뒤 이동
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a.btn, a.btn-line');
+    if (!a || !a.querySelector('.send-a') || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank') return;
+    ev.preventDefault();
+    a.classList.add('is-going');
+    setTimeout(() => { location.href = a.href; }, 260);
+  });
+  window.addEventListener('pageshow', () => document.querySelectorAll('.is-going').forEach((x) => x.classList.remove('is-going')));
+
   // Works 카테고리 탭 (?c=PRODUCT%20IMAGE 로 바로 열기)
   const tabs = document.querySelector('.tabs');
   if (tabs) {
