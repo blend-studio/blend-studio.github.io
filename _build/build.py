@@ -162,7 +162,7 @@ def build_home(projects):
 <div class="cat-txt">
 <h2 class="kr">{e(head)}</h2>
 <p class="kr">{e(body)}</p>
-<a class="btn-line" href="{B}/works/?c={q}"><span class="send-t"><span class="send-l">{label}</span><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></a>
+<a class="btn-line" href="{B}/works/?c={q}"><span class="send-t"><span class="send-l">{label}</span><span class="send-ac"><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg><svg class="send-a send-g" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></span></a>
 </div>
 <div class="cat-media">{m}</div>
 </div>
@@ -173,13 +173,13 @@ def build_home(projects):
 <h1 class="kr">블렌드 스튜디오는
 패션 브랜드의 이미지와 영상을
 섞어 새로운 장면을 만듭니다</h1>
-<a class="btn" href="{B}/works/"><span class="send-t"><span class="send-l">SHOW MORE</span><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></a>
+<a class="btn" href="{B}/works/"><span class="send-t"><span class="send-l">SHOW MORE</span><span class="send-ac"><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg><svg class="send-a send-g" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></span></a>
 </section>
 {sec}<section class="outro">
 <div class="wrap outro-in">
 <p class="kr">새 시즌을 준비하고 있다면,
 블렌드 스튜디오와 이야기해 보세요.</p>
-<a class="btn kr" href="{B}/contact/"><span class="send-t"><span class="send-l">작업 의뢰하기</span><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></a>
+<a class="btn kr" href="{B}/contact/"><span class="send-t"><span class="send-l">작업 의뢰하기</span><span class="send-ac"><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg><svg class="send-a send-g" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></span></a>
 </div>
 </section>'''
     write('index.html', page('', body))
@@ -260,7 +260,7 @@ def build_contact():
 <label class="full">Subject<select class="f" name="subject"><option>Product Image</option><option>AI Image</option><option>Fashion Film</option><option>Home Shopping</option><option>기타 문의</option></select></label>
 <label class="full">Message *<textarea class="f" name="message" rows="6" required placeholder="작업 목적, 일정, 예산, 참고 레퍼런스를 적어주세요."></textarea></label>
 <label class="full chk"><input type="checkbox" required>개인정보 수집·이용에 동의합니다. (회신 목적, 1년 보관)</label>
-<button class="btn send" type="submit"><span class="send-t"><span class="send-l">SEND</span><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></button>
+<button class="btn send" type="submit"><span class="send-t"><span class="send-l">SEND</span><span class="send-ac"><svg class="send-a" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg><svg class="send-a send-g" viewBox="0 0.5 15 10" aria-hidden="true"><path d="M0 5h13.5M9.5 1l4 4-4 4"/></svg></span></span></button>
 <p class="note full" role="status"></p>
 </form>
 <section class="loc" aria-labelledby="loc">
