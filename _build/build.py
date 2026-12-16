@@ -199,7 +199,7 @@ def build_works(projects):
 '''
     body = f'''<div class="wrap page">
 <h1 class="ttl">Works</h1>
-<div class="tabs" role="group" aria-label="카테고리">{tabs}</div>
+<div class="tabs" role="group" aria-label="카테고리">{tabs}<select class="tabsel" aria-label="카테고리">{"".join(f"<option>{c}</option>" for c in ["ALL"] + CATEGORIES)}</select></div>
 <div class="grid">
 {cards}</div>
 <p class="empty kr" hidden>이 카테고리의 작업이 곧 추가됩니다.</p>

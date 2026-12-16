@@ -167,9 +167,11 @@
   if (tabs) {
     const cards = [...document.querySelectorAll('.card')];
     const empty = document.querySelector('.empty');
+    const sel = tabs.querySelector('.tabsel');
     const apply = (c) => {
       let shown = 0;
       for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.c === c));
+      if (sel) sel.value = c;
       for (const card of cards) {
         const ok = c === 'ALL' || card.dataset.cats.split(' ').includes(c.replace(/ /g, '_'));
         card.hidden = !ok;
@@ -177,14 +179,18 @@
       }
       if (empty) empty.hidden = shown > 0;
     };
+    const pick = (c) => {
+      apply(c);
+      const u = new URL(location.href);
+      if (c === 'ALL') u.searchParams.delete('c'); else u.searchParams.set('c', c);
+      history.replaceState(null, '', u);
+    };
     tabs.addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
-      if (!b) return;
-      apply(b.dataset.c);
-      const u = new URL(location.href);
-      if (b.dataset.c === 'ALL') u.searchParams.delete('c'); else u.searchParams.set('c', b.dataset.c);
-      history.replaceState(null, '', u);
+      if (b) pick(b.dataset.c);
     });
+    // 모바일: 드롭다운
+    if (sel) sel.addEventListener('change', () => pick(sel.value));
     const start = new URLSearchParams(location.search).get('c');
     if (start && tabs.querySelector(`button[data-c="${CSS.escape(start)}"]`)) apply(start);
   }
