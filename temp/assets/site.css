@@ -46,6 +46,7 @@ img,video{display:block;max-width:100%}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #000;padding-bottom:24px}
 .tabs button{min-height:44px;padding:0 18px;border:1px solid #000;background:#fff;color:#000;font:inherit;font-size:13px;letter-spacing:.12em;cursor:pointer}
 .tabs button[aria-pressed=true]{background:#000;color:#fff}
+.tabsel{display:none;width:100%;min-height:48px;padding:0 44px 0 16px;border:1px solid #000;border-radius:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px;color:#000;font:inherit;font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.12em;-webkit-appearance:none;appearance:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:48px 32px}
 .card{text-decoration:none;display:flex;flex-direction:column;gap:16px}
 .card img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#f2f2f2;transition:opacity .3s}
@@ -156,7 +157,8 @@ img,video{display:block;max-width:100%}
   .intro h1{line-height:1.4}
   .intro h1,.cat h2,.cat-txt p,.outro p{white-space:normal}
   .tabs{gap:6px;padding-bottom:16px}
-  .tabs button{padding:0 12px;font-size:12px;letter-spacing:.08em}
+  .tabs button{display:none}
+  .tabsel{display:block;font-size:16px;letter-spacing:.08em}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
   .card{gap:10px}
   .card h2{font-size:14px;line-height:1.4}
