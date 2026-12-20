@@ -222,6 +222,31 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shotsec { margin-top: 10px; }
+.tag.iss { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.tag.iss2 { color: var(--fg); border-color: var(--faint); background: var(--warn-soft); }
+.card .tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.card .tags .tag { font-size: 11px; padding: 0 6px; }
+.card.has-iss { box-shadow: inset 0 0 0 1px var(--danger); }
+.cards { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; }
+.cempty { margin: 4px 6px 8px; font-size: 12.5px; color: var(--faint); }
+.btool { margin-top: 8px; }
+.btool #bq { min-width: 260px; }
+.isssec { margin: 18px 0 26px; }
+.isslist { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.isslist li { display: grid; grid-template-columns: auto minmax(120px, 220px) minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.isslist .ip { appearance: none; border: 0; background: none; color: var(--fg); text-align: left; padding: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; }
+.isslist .ip b { font-weight: 500; font-family: var(--font-num); }
+.isslist .ip:hover { text-decoration: underline; }
+.isslist .it { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isslist .iw { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.isslist.ed li { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.isslist.ed li .it { white-space: normal; }
+.isslist.ed li.done .it { color: var(--faint); text-decoration: line-through; }
+.isslist.ed .ck { margin: 0; gap: 8px; }
+.issadd { display: flex; gap: 6px; margin: 10px 0 12px; }
+.issadd select { width: auto; min-height: 36px; }
+.issadd input { flex: 1; min-width: 0; min-height: 36px; }
+@media (max-width: 760px) { .isslist li { grid-template-columns: auto minmax(0, 1fr) auto; } .isslist li .it, .isslist li .iw { grid-column: 2 / -1; } .btool #bq { min-width: 0; flex: 1; } }
 .hseg { margin-right: 8px; }
 .hseg button { min-height: 40px; padding: 0 14px; }
 .shotsec h4 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
@@ -390,7 +415,7 @@ const DEFAULT_SETTINGS = {
     const st = {}; if ('ip' in p || p.shoot) { st[p.ip ? '입체' : '일반'] = 1; if (+p.shoot?.care) st['케어라벨'] = +p.shoot.care; }
     return { studio: st, loc: {} };
   };
-  const norm = p => { const b = blank(); return { ...b, ...p, shot: migShot(p), shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
+  const norm = p => { const b = blank(); return { ...b, ...p, issues: (p.issues || []).map(x => ({ ...x })), shot: migShot(p), shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
   const EXAMPLES = () => {
     const m = thisMonth(), t = today(), add = n => { const d = parseD(t); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     return [
@@ -537,6 +562,11 @@ const DEFAULT_SETTINGS = {
   const dueLabel = p => { if (!p.due) return ''; const d = dayDiff(today(), p.due), st = dueState(p); return `${md(p.due)}${st === 'late' ? ` · ${-d}일 지남` : st === 'soon' ? (d === 0 ? ' · 오늘' : ` · D-${d}`) : ''}`; };
   const all = () => [...products.values()];
   const inMonth = m => all().filter(p => p.month === m);
+  const openIss = p => (p.issues || []).filter(x => !x.done);
+  const meName = () => window.__SHEET?.me?.name || '';
+  const nowTxt = () => { const d = new Date(); return `${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const issTag = p => { const l = openIss(p); if (!l.length) return ''; const r = l.filter(x => x.type === '수정요청').length, i = l.length - r;
+    return `${r ? `<span class="tag iss" title="${esc(l.filter(x => x.type === '수정요청').map(x => x.text).join('\n'))}">수정요청 ${r}</span>` : ''}${i ? `<span class="tag iss2" title="${esc(l.filter(x => x.type !== '수정요청').map(x => x.text).join('\n'))}">이슈 ${i}</span>` : ''}`; };
   const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (b.urgent - a.urgent);
 
   /* ---------- 상태 ---------- */
@@ -553,8 +583,8 @@ const DEFAULT_SETTINGS = {
   const hmodeSeg = () => `<div class="seg hseg" role="group" aria-label="보기 단위"><button type="button" data-act="hmode" data-v="month" aria-pressed="${view.hmode !== 'year'}">월별</button><button type="button" data-act="hmode" data-v="year" aria-pressed="${view.hmode === 'year'}">연도별</button></div>`;
   function card(p) {
     const st = dueState(p), nx = ACTIVE[ACTIVE.indexOf(p.status) + 1] || '등록완료';
-    return `<div class="card ${st}" data-open="${esc(p.id)}" tabindex="0" role="button">
-      <div class="top"><span class="st">${esc(p.style || '스타일넘버 없음')}</span>${p.urgent ? '<span class="tag urg">급건</span>' : ''}</div>
+    return `<div class="card ${st}${openIss(p).length ? ' has-iss' : ''}" data-open="${esc(p.id)}" tabindex="0" role="button">
+      <div class="top"><span class="st">${esc(p.style || '스타일넘버 없음')}</span><span class="tags">${issTag(p)}${p.urgent ? '<span class="tag urg">급건</span>' : ''}</span></div>
       <b>${esc(p.name || '(상품명 없음)')}</b>
       <div class="meta"><span>${esc(brandOf(p))}${p.due ? ` · <span class="due ${st}">${esc(dueLabel(p))}</span>` : ''}</span>
       <button class="next" data-next="${esc(p.id)}" title="${esc(nx)}(으)로">${esc(nx)} →</button></div></div>`;
@@ -564,6 +594,10 @@ const DEFAULT_SETTINGS = {
     const yr = view.hmode === 'year', lab = yr ? `${view.month.slice(0, 4)}년` : mLabel(view.month);
     const ms = yr ? all().filter(p => (p.month || '').startsWith(view.month.slice(0, 4))) : inMonth(view.month), act = all().filter(p => ACTIVE.includes(p.status)).sort(byDue);
     const late = act.filter(p => dueState(p) === 'late'), soon = act.filter(p => dueState(p) === 'soon');
+    const issAll = all().flatMap(p => openIss(p).map(x => ({ p, x }))).sort((a, b) => (b.x.at || '').localeCompare(a.x.at || ''));
+    const bq = (view.bq || '').trim().toUpperCase(), bf = view.bf || 'all';
+    const bAct = act.filter(p => (bf === 'all' || (bf === 'iss' ? openIss(p).length : bf === 'urg' ? p.urgent : bf === 'soon' ? dueState(p) : true))
+      && (!bq || [p.style, p.name, brandOf(p), p.color].join(' ').toUpperCase().includes(bq)));
     const colors = ms.reduce((a, p) => a + colorsOf(p).length, 0), feeSum = ms.reduce((a, p) => a + fee(p), 0);
     const doneM = ms.filter(p => DONE.includes(p.status));
     const empty = !products.size;
@@ -581,10 +615,20 @@ const DEFAULT_SETTINGS = {
       </div>
       ${empty ? `<div class="empty"><b>아직 제품이 없어요.</b>제품을 추가하거나 예전 엑셀에서 붙여 넣어 시작하세요.
         <div class="row"><button class="btn primary" data-act="new">+ 제품 추가</button><button class="btn" data-act="paste">엑셀에서 붙여넣기</button><button class="btn" data-act="demo">예시 데이터 30건 보기</button></div></div>` : `
-      <div class="row"><h2>진행 중</h2><span class="note" style="margin:0">모든 달 · 마감 빠른 순 · 카드를 누르면 편집, 버튼은 다음 단계로</span></div>
+      ${issAll.length ? `<section class="isssec"><div class="row"><h2>수정 요청 · 이슈</h2><span class="note" style="margin:0">해결 안 된 ${issAll.length}건 · 최신 순</span><span class="spacer"></span><a class="link" href="#list" data-golist="iss">제품 리스트에서 보기 →</a></div>
+        <ul class="isslist">${issAll.slice(0, 8).map(({ p, x }) => `<li><span class="tag ${x.type === '수정요청' ? 'iss' : 'iss2'}">${esc(x.type)}</span>
+          <button type="button" class="ip" data-open="${esc(p.id)}"><b>${esc(p.style || p.name)}</b> ${esc(p.style ? p.name : '')}</button>
+          <span class="it">${esc(x.text)}</span><span class="iw">${esc(x.by || '')} · ${esc(whenTxt(x.at))}</span>
+          <button type="button" class="btn sm" data-act="issdone" data-pid="${esc(p.id)}" data-iid="${esc(x.id)}">해결</button></li>`).join('')}</ul>
+        ${issAll.length > 8 ? `<a class="more" href="#list" data-golist="iss">${issAll.length - 8}건 더 보기 →</a>` : ''}</section>` : ''}
+      <div class="row"><h2>진행 중</h2><span class="note" style="margin:0">${bAct.length}개 · 모든 달 · 마감 빠른 순 · 칸 안에서 스크롤</span></div>
+      <div class="filters btool">
+        <input type="search" id="bq" placeholder="보드에서 찾기 (스타일넘버 · 상품명 · 브랜드)" value="${esc(view.bq || '')}" aria-label="보드에서 찾기">
+        ${[['all', '전체', act.length], ['iss', '수정요청 · 이슈', act.filter(p => openIss(p).length).length], ['urg', '급건', act.filter(p => p.urgent).length], ['soon', '마감 임박 · 지남', soon.length + late.length]].map(([k, t, n]) => `<button class="fchip" data-act="bf" data-v="${k}" aria-pressed="${bf === k}">${t} <small>${n}</small></button>`).join('')}
+      </div>
       <div class="board">
-        ${ACTIVE.map(s => { const l = act.filter(p => p.status === s); return `<div class="col c-${s}"><div class="col-h"><b>${s}</b><span>${l.length}</span></div>
-          <div class="cards">${l.slice(0, 12).map(card).join('')}</div>${l.length > 12 ? `<a class="more" href="#list" data-golist="${s}">${l.length - 12}개 더 보기 →</a>` : ''}</div>`; }).join('')}
+        ${ACTIVE.map(s => { const l = bAct.filter(p => p.status === s); return `<div class="col c-${s}"><div class="col-h"><b>${s}</b><span>${l.length}</span></div>
+          <div class="cards">${l.slice(0, 80).map(card).join('') || '<p class="cempty">없음</p>'}</div>${l.length > 80 ? `<a class="more" href="#list" data-golist="${s}">${l.length - 80}개 더 · 리스트에서 보기 →</a>` : ''}</div>`; }).join('')}
         <div class="col c-done"><div class="col-h"><b>${lab} 완료</b><span>${doneM.length}</span></div>
           <div class="done-list">${doneM.sort((a, b) => (b.webDate || '').localeCompare(a.webDate || '')).slice(0, 8).map(p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><b style="font-weight:400">${esc(p.name || p.style)}</b><span class="num">${md(p.webDate)}</span></div>`).join('') || '<div><span>아직 없어요</span></div>'}</div></div>
       </div>`}
@@ -599,11 +643,15 @@ const DEFAULT_SETTINGS = {
         <ul class="act">${g.slice(0, 12).map(a => `<li${a.id && products.has(a.id) ? ` data-open="${esc(a.id)}"` : ''}><span class="t">${esc(whenTxt(a.t))}</span><span class="w">${esc(a.who)}</span><span class="a${a.act === '삭제' ? ' del' : ''}">${esc(a.act)}${a.n > 1 ? ` ${a.n}번` : ''}</span><span class="p">${esc([a.style, a.name].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></section>`; })() : ''}`;
   }
 
+  function bindHome() {
+    const q = $('#bq'); if (!q) return;
+    q.oninput = () => { view.bq = q.value; const pos = q.selectionStart; renderHome(); const n = $('#bq'); n.focus(); n.setSelectionRange(pos, pos); };
+  }
   /* ---------- 화면: 제품 리스트 ---------- */
   function filtered() {
     const term = view.q.trim().toUpperCase();
     return all().filter(p => (view.month === 'all' || p.month === view.month)
-      && (view.lstatus === 'all' || (view.lstatus === 'act' ? ACTIVE.includes(p.status) : p.status === view.lstatus))
+      && (view.lstatus === 'all' || (view.lstatus === 'act' ? ACTIVE.includes(p.status) : view.lstatus === 'iss' ? openIss(p).length > 0 : p.status === view.lstatus))
       && (!view.lbrand || brandOf(p) === view.lbrand)
       && (!term || [p.style, p.name, p.code, p.color, brandOf(p), p.memo].join(' ').toUpperCase().includes(term)))
       .sort((a, b) => (DONE.includes(a.status) - DONE.includes(b.status)) || byDue(a, b) || (a.style || '').localeCompare(b.style || ''));
@@ -613,7 +661,7 @@ const DEFAULT_SETTINGS = {
     const base = all().filter(p => view.month === 'all' || p.month === view.month);
     const rows = filtered(), shown = rows.slice(0, view.more);
     const brands = [...new Set(base.map(brandOf).filter(Boolean))].sort();
-    const sc = s => base.filter(p => s === 'act' ? ACTIVE.includes(p.status) : p.status === s).length;
+    const sc = s => base.filter(p => s === 'act' ? ACTIVE.includes(p.status) : s === 'iss' ? openIss(p).length > 0 : p.status === s).length;
     const selN = [...view.sel].filter(id => products.has(id)).length;
     $('#main').innerHTML = `
       <div class="row"><h1>제품 리스트</h1><span class="spacer"></span>
@@ -624,7 +672,7 @@ const DEFAULT_SETTINGS = {
         <button class="fchip" data-month="all" aria-pressed="${view.month === 'all'}">전체 <small>${products.size}</small></button>
       </div>
       <div class="filters">
-        ${[['all', '모든 상태', base.length], ['act', '진행 중', sc('act')], ...STATUS.map(s => [s, s, sc(s)])].map(([k, t, n]) => `<button class="fchip" data-lstatus="${k}" aria-pressed="${view.lstatus === k}">${t} <small>${n}</small></button>`).join('')}
+        ${[['all', '모든 상태', base.length], ['act', '진행 중', sc('act')], ['iss', '수정요청 · 이슈', sc('iss')], ...STATUS.map(s => [s, s, sc(s)])].map(([k, t, n]) => `<button class="fchip" data-lstatus="${k}" aria-pressed="${view.lstatus === k}">${t} <small>${n}</small></button>`).join('')}
       </div>
       <div class="filters">
         <select id="lbrand" aria-label="브랜드"><option value="">모든 브랜드</option>${brands.map(b => `<option${b === view.lbrand ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>
@@ -637,7 +685,7 @@ const DEFAULT_SETTINGS = {
         <th>상태</th><th>등록마감</th><th>스타일넘버 · 브랜드</th><th>상품명</th><th class="hide-m">컬러</th><th class="hide-m">촬영</th><th class="hide-m">완료일</th><th class="hide-m">마지막 수정</th></tr></thead><tbody>
         ${shown.map(p => { const d = dupsOf(p).length, st = dueState(p); return `<tr data-open="${esc(p.id)}" class="${view.sel.has(p.id) ? 'sel' : ''}">
           <td class="cb"><input type="checkbox" data-sel="${esc(p.id)}" ${view.sel.has(p.id) ? 'checked' : ''} aria-label="선택"></td>
-          <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}</td>
+          <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}${openIss(p).length ? ` <span class="tag iss">${openIss(p).length}</span>` : ''}</td>
           <td><span class="due ${st}">${esc(dueLabel(p))}</span></td>
           <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
           <td class="nm">${esc(p.name)}<span>${esc(p.type !== '신규' ? p.type : '')}${p.type !== '신규' && itemOf(p) ? ' · ' : ''}${esc(itemOf(p))}</span></td>
@@ -787,6 +835,22 @@ const DEFAULT_SETTINGS = {
       ${d.updatedBy ? `<span class="by">처음 작성 <b>${esc(d.createdBy || d.updatedBy)}</b> · 마지막 수정 <b>${esc(d.updatedBy)}</b> ${esc(whenTxt(d.updatedAt))}</span>` : ''}
       ${dups.length ? `<span class="warn">같은 스타일넘버가 ${dups.map(x => mLabel(x.month)).join(', ')}에 있어요</span>` : ''}`;
   }
+  function issGroup(d) {
+    const l = d.issues || [], open = l.filter(x => !x.done), done = l.filter(x => x.done);
+    const row = x => `<li class="${x.done ? 'done' : ''}"><label class="ck"><input type="checkbox" data-issdone="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="해결">
+      <span class="tag ${x.type === '수정요청' ? 'iss' : 'iss2'}">${esc(x.type)}</span></label><span class="it">${esc(x.text)}</span>
+      <span class="iw">${esc(x.by || '')} ${esc(whenTxt(x.at))}${x.done ? ` · 해결 ${esc(x.doneBy || '')} ${esc(whenTxt(x.doneAt))}` : ''}</span>
+      <button type="button" class="xdel" data-act="issdel" data-iid="${esc(x.id)}" aria-label="지우기" title="지우기">×</button></li>`;
+    return `<h3>수정 요청 · 이슈 <small>${open.length ? `해결 안 된 ${open.length}건` : '체크하면 해결로 바뀌어요'}</small></h3>
+      ${l.length ? `<ul class="isslist ed">${open.map(row).join('')}${done.map(row).join('')}</ul>` : ''}
+      <div class="issadd"><select id="e-isstype" aria-label="종류"><option>수정요청</option><option>이슈</option></select>
+        <input id="e-isstext" placeholder="내용을 쓰고 Enter (예: 컬러칩 색감 수정 요청)" aria-label="내용"><button type="button" class="btn" data-act="issadd">추가</button></div>`;
+  }
+  async function issSave(fn) { // 편집 중인 초안과 저장된 제품 둘 다에 바로 반영
+    const d = edit.draft; d.issues = d.issues || []; fn(d.issues);
+    if (!edit.isNew && products.has(d.id)) { const cur = structuredClone(products.get(d.id)); cur.issues = structuredClone(d.issues); await putProduct(cur); }
+    $('#e-issgrp').innerHTML = issGroup(d);
+  }
   function shotGroup(d) {
     return `<h3>촬영 구성 <small>항목별 수량 · 단가는 기준정보에서</small></h3>
       ${SECS.map(([sc, n]) => `<div class="shotsec"><h4>${n}</h4><div class="g g4">${shotItems(sc).map(it => `<label class="f"><span class="lh">${esc(it)}<button type="button" class="xdel" data-act="delshot" data-k="${sc}|${esc(it)}" title="${esc(it)} 항목 삭제 (모든 제품)" aria-label="${esc(it)} 항목 삭제">×</button></span><input type="number" min="0" max="99" inputmode="numeric" data-shot="${sc}|${esc(it)}" value="${esc(d.shot?.[sc]?.[it] || '')}"></label>`).join('')}
@@ -813,6 +877,7 @@ const DEFAULT_SETTINGS = {
       <div class="ph"><div class="ttl"><h2>${edit.isNew ? '제품 추가' : esc(d.name || d.style || '제품')}</h2>${d.demo ? '<span class="tag demo">예시</span>' : ''}<span class="spacer"></span><button class="link" data-act="close" aria-label="닫기">닫기 ✕</button></div>
         <div class="auto" id="e-auto">${autoLine(d)}</div></div>
       <form class="pb" id="eform" autocomplete="off">
+        <div class="grp" id="e-issgrp">${issGroup(d)}</div>
         <div class="grp"><h3>진행</h3>
           <div class="g g4">
             <label class="f">작업월<input type="month" id="e-month" data-f="month" value="${esc(d.month)}"></label>
@@ -888,6 +953,7 @@ const DEFAULT_SETTINGS = {
     f.addEventListener('input', onEditInput);
     f.addEventListener('change', onEditInput);
     f.addEventListener('submit', e => e.preventDefault());
+    f.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'e-isstext') { e.preventDefault(); $('[data-act="issadd"]').click(); } });
     f.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.newshot) { e.preventDefault(); addShotItem(e.target.dataset.newshot); } if (e.key === 'Escape' && e.target.dataset?.newshot) { e.stopPropagation(); e.target.value = ''; e.target.blur(); } });
     f.addEventListener('focusin', e => { if (e.target.dataset?.newshot) e.target.placeholder = '이름 입력 후 Enter'; });
     f.addEventListener('focusout', e => { if (e.target.dataset?.newshot) { if (e.target.value.trim()) addShotItem(e.target.dataset.newshot); else e.target.placeholder = '+ 항목 추가'; } });
@@ -1084,7 +1150,7 @@ const DEFAULT_SETTINGS = {
     const late = all().filter(p => ACTIVE.includes(p.status) && dueState(p) === 'late').length;
     $('#badge-late').textContent = late || '';
     $('#storefoot').textContent = mode !== 'local' ? '공유 저장소에 저장돼요. 같은 링크로 여는 기기에서 함께 보여요.' : '이 브라우저에만 저장돼요. 기준정보에서 백업해 두세요.';
-    ({ home: renderHome, list: renderList, settle: renderSettle, export: renderExport, settings: renderSettings }[view.page] || renderHome)();
+    ({ home: () => { renderHome(); bindHome(); }, list: renderList, settle: renderSettle, export: renderExport, settings: renderSettings }[view.page] || renderHome)();
   }
   function route() { const h = location.hash.slice(1); view.page = ['home', 'list', 'settle', 'export', 'settings'].includes(h) ? h : 'home'; render(); window.scrollTo(0, 0); }
   addEventListener('hashchange', route);
@@ -1101,6 +1167,7 @@ const DEFAULT_SETTINGS = {
     const d = t.dataset;
     if (d.sel) { e.stopPropagation(); t.checked ? view.sel.add(d.sel) : view.sel.delete(d.sel); renderList(); return; }
     if (d.act === 'selall') { const ids = filtered().map(p => p.id); if (t.checked) ids.forEach(i => view.sel.add(i)); else view.sel.clear(); renderList(); return; }
+    if (d.issdone !== undefined && edit) { const id = d.issdone, on = t.checked; await issSave(l => { const x = l.find(y => y.id === id); if (x) Object.assign(x, on ? { done: true, doneBy: meName(), doneAt: nowTxt() } : { done: false, doneBy: '', doneAt: '' }); }); render(); return; }
     if (d.next) { e.stopPropagation(); const p = structuredClone(products.get(d.next)); const prev = structuredClone(p); const i = ACTIVE.indexOf(p.status);
       p.status = ACTIVE[i + 1] || '등록완료'; if (DONE.includes(p.status) && !p.webDate) p.webDate = today(); await putProduct(p); render(); toast(`${p.style || p.name} → ${p.status}`, () => putProduct(prev).then(render)); return; }
     if (d.golist) { view.lstatus = d.golist; view.month = 'all'; return; }
@@ -1152,6 +1219,12 @@ const DEFAULT_SETTINGS = {
         toast(had ? `${c} 이름을 ${n}(으)로 바꿨어요.` : `${n} (${c}) 브랜드를 등록했어요.`); break; }
       case 'cancelbrand': $('#e-newbrand').hidden = true; $('#e-brandsel').innerHTML = brandOptions(edit.draft); break;
       case 'addbrand': { const c = $('#nbcode').value.trim().toUpperCase(), n = $('#nbname').value.trim(); if (!c || !n) { toast('코드와 이름을 넣어 주세요.'); break; } settings.brands[c] = n; await putSettings(); render(); toast(`${c} = ${n}`); break; }
+      case 'issadd': { const tx = $('#e-isstext').value.trim(); if (!tx) { $('#e-isstext').focus(); break; } const ty = $('#e-isstype').value;
+        await issSave(l => l.push({ id: uid(), type: ty, text: tx, by: meName(), at: nowTxt(), done: false })); render(); $('#e-isstext')?.focus(); toast(edit.isNew ? '추가했어요. 제품을 저장하면 함께 저장돼요.' : `${ty}을 남겼어요.`); break; }
+      case 'issdel': { const id = t.dataset.iid; await issSave(l => { const k = l.findIndex(y => y.id === id); if (k >= 0) l.splice(k, 1); }); render(); break; }
+      case 'issdone': { const p = structuredClone(products.get(t.dataset.pid)); const x = (p?.issues || []).find(y => y.id === t.dataset.iid); if (!x) break;
+        const prev = structuredClone(p); Object.assign(x, { done: true, doneBy: meName(), doneAt: nowTxt() }); await putProduct(p); render(); toast('해결로 표시했어요.', () => putProduct(prev).then(render)); break; }
+      case 'bf': view.bf = t.dataset.v; render(); break;
       case 'addshot': addShotItem(t.dataset.sec); break;
       case 'delshot': { const [sc, it] = t.dataset.k.split('|'); shotSettings(); const before = [...settings.shot.items[sc]];
         const redraw = () => { if (edit && $('#e-shotgrp')) { $('#e-shotgrp').innerHTML = shotGroup(edit.draft); refreshEdit(); } else render(); };
