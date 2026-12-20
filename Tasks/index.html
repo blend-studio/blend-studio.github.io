@@ -228,6 +228,9 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shotsec { margin-top: 10px; }
+.row h1 + .bsel { margin-left: 14px; }
+.bsel { width: auto; max-width: 220px; min-height: 40px; }
+.bsel.on { border-color: var(--accent); color: var(--accent); }
 .tag.iss { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
 .tag.iss2 { color: var(--fg); border-color: var(--faint); background: var(--warn-soft); }
 .card .tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
@@ -602,6 +605,10 @@ const DEFAULT_SETTINGS = {
   const nowTxt = () => { const d = new Date(); return `${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const issTag = p => { const l = openIss(p); if (!l.length) return ''; const r = l.filter(x => x.type === '수정요청').length, i = l.length - r;
     return `${r ? `<span class="tag iss" title="${esc(l.filter(x => x.type === '수정요청').map(x => x.text).join('\n'))}">수정요청 ${r}</span>` : ''}${i ? `<span class="tag iss2" title="${esc(l.filter(x => x.type !== '수정요청').map(x => x.text).join('\n'))}">이슈 ${i}</span>` : ''}`; };
+  const brandScoped = () => view.lbrand ? all().filter(p => brandOf(p) === view.lbrand) : all();
+  const brandSel = () => { const bs = [...new Set(all().map(brandOf).filter(Boolean))].sort((a, b) => a.replace(/^KDR_|^LX_/, '').localeCompare(b.replace(/^KDR_|^LX_/, '')));
+    if (view.lbrand && !bs.includes(view.lbrand)) bs.unshift(view.lbrand);
+    return `<select class="bsel${view.lbrand ? ' on' : ''}" data-bsel aria-label="브랜드"><option value="">모든 브랜드</option>${bs.map(b => `<option${b === view.lbrand ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`; };
   const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (b.urgent - a.urgent);
 
   /* ---------- 상태 ---------- */
@@ -625,6 +632,7 @@ const DEFAULT_SETTINGS = {
       <button class="next" data-next="${esc(p.id)}" title="${esc(nx)}(으)로">${esc(nx)} →</button></div></div>`;
   }
   function renderHome() {
+    const all = brandScoped, inMonth = m => all().filter(p => p.month === m);
     if (view.month === 'all') view.month = thisMonth();
     const yr = view.hmode === 'year', lab = yr ? `${view.month.slice(0, 4)}년` : mLabel(view.month);
     const ms = yr ? all().filter(p => (p.month || '').startsWith(view.month.slice(0, 4))) : inMonth(view.month), act = all().filter(p => ACTIVE.includes(p.status)).sort(byDue);
@@ -640,7 +648,7 @@ const DEFAULT_SETTINGS = {
     const cnt = months.map(m => { const l = inMonth(m); return { m, d: l.filter(p => DONE.includes(p.status)).length, a: l.filter(p => !DONE.includes(p.status)).length }; });
     const max = Math.max(1, ...cnt.map(c => c.a + c.d));
     $('#main').innerHTML = `
-      <div class="row"><h1>작업 현황</h1><span class="spacer"></span>${hmodeSeg()}${monthStep()}<button class="btn primary" data-act="new">+ 제품 추가</button></div>
+      <div class="row"><h1>작업 현황</h1>${brandSel()}<span class="spacer"></span>${hmodeSeg()}${monthStep()}<button class="btn primary" data-act="new">+ 제품 추가</button></div>
       <div class="kpis">
         <div class="kpi"><span>${lab} 제품</span><b>${ms.length}</b><small>컬러 ${colors}개</small></div>
         <div class="kpi"><span>${lab} 완료</span><b>${doneM.length}</b><small>등록완료 · 메일전송</small></div>
@@ -713,7 +721,7 @@ const DEFAULT_SETTINGS = {
         ${[['all', '모든 상태', base.length], ['act', '진행 중', sc('act')], ['iss', '수정요청 · 이슈', sc('iss')], ...STATUS.map(s => [s, s, sc(s)])].map(([k, t, n]) => `<button class="fchip" data-lstatus="${k}" aria-pressed="${view.lstatus === k}">${t} <small>${n}</small></button>`).join('')}
       </div>
       <div class="filters">
-        <select id="lbrand" aria-label="브랜드"><option value="">모든 브랜드</option>${brands.map(b => `<option${b === view.lbrand ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>
+        ${brandSel()}
         <input type="search" id="lq" placeholder="스타일넘버 · 상품명 · 컬러 찾기" value="${esc(view.q)}" aria-label="찾기">
         <span class="note" style="margin:0">${rows.length}개</span>
       </div>
@@ -734,11 +742,12 @@ const DEFAULT_SETTINGS = {
       : `<div class="empty" style="margin-top:14px"><b>${products.size ? '조건에 맞는 제품이 없어요.' : '아직 제품이 없어요.'}</b>${products.size ? '월이나 상태를 바꿔 보세요.' : ''}
         <div class="row"><button class="btn primary" data-act="new">+ 제품 추가</button>${products.size ? '' : '<button class="btn" data-act="demo">예시 데이터 30건 보기</button>'}</div></div>`}`;
     const q = $('#lq'); q.oninput = () => { view.q = q.value; const pos = q.selectionStart; renderList(); const n = $('#lq'); n.focus(); n.setSelectionRange(pos, pos); };
-    $('#lbrand').onchange = e => { view.lbrand = e.target.value; render(); };
+
   }
 
   /* ---------- 화면: 정산 ---------- */
   function renderSettle() {
+    const all = brandScoped, inMonth = m => all().filter(p => p.month === m);
     const y = view.year, months = [...Array(12)].map((_, i) => `${y}-${pad(i + 1)}`), P = settings.price;
     const KEYS = shotKeys();
     const agg = l => { const r = { n: l.length, c: l.reduce((a, p) => a + colorsOf(p).length, 0), fee: l.reduce((a, p) => a + fee(p), 0), studio: 0, loc: 0 };
@@ -753,7 +762,7 @@ const DEFAULT_SETTINGS = {
     const line = (lab, r, cls = '') => `<tr class="${cls}${r.n ? '' : ' zero'}"><td>${lab}</td><td>${r.n}</td><td>${r.c}</td>${cols.map(([sc, it]) => `<td>${r[sc + '|' + it] || ''}</td>`).join('')}<td class="big">${won(r.fee)}</td></tr>`;
     const unpriced = cols.filter(([sc, it]) => !shotPrice(sc, it)).map(([sc, it]) => `${secN(sc)} ${it}`);
     $('#main').innerHTML = `
-      <div class="row"><h1>${y}년 정산</h1><span class="spacer"></span>
+      <div class="row"><h1>${y}년 정산</h1>${brandSel()}<span class="spacer"></span>
         <span class="mstep"><button class="btn" data-act="yprev" aria-label="이전 해">‹</button><b>${y}</b><button class="btn" data-act="ynext" aria-label="다음 해">›</button></span></div>
       <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div class="kpi"><span>올해 촬영비</span><b>${won(tot.fee / 10000)}<small>만원</small></b><small>부가세 별도</small></div>
@@ -1275,6 +1284,8 @@ const DEFAULT_SETTINGS = {
 
   $('#menubtn').onclick = () => { const o = !$('.side').classList.contains('open'); $('.side').classList.toggle('open', o); $('#menubtn').setAttribute('aria-expanded', o); };
   document.querySelectorAll('.side .nav').forEach(a => a.addEventListener('click', () => { $('.side').classList.remove('open'); $('#menubtn').setAttribute('aria-expanded', false); }));
+  document.addEventListener('change', e => { if (e.target.matches('[data-bsel]')) { view.lbrand = e.target.value; view.sel.clear(); try { sessionStorage.setItem('pl-brand', view.lbrand); } catch {} render(); } });
+  try { view.lbrand = sessionStorage.getItem('pl-brand') || ''; } catch {}
   route();
   const boot = data => { if (data?.month) Object.assign(view, { month: data.month, year: data.year, lstatus: data.lstatus || 'all', lbrand: data.lbrand || '', q: data.q || '' }); connect().then(() => { if (data?.edit?.draft) openEdit(data.edit.draft, data.edit.isNew); }); };
   hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
