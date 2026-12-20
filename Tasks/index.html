@@ -222,6 +222,8 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shotsec { margin-top: 10px; }
+.hseg { margin-right: 8px; }
+.hseg button { min-height: 40px; padding: 0 14px; }
 .shotsec h4 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
 input.newshot { border-style: dashed; cursor: pointer; }
 .lh { display: flex; align-items: center; gap: 4px; }
@@ -544,8 +546,11 @@ const DEFAULT_SETTINGS = {
 
   /* ---------- 화면: 작업 현황 ---------- */
   function monthStep() {
-    return `<div class="mstep"><button class="btn" data-act="mprev" aria-label="이전 달">‹</button><b>${view.month.slice(0, 4)}.${view.month.slice(5)}</b><button class="btn" data-act="mnext" aria-label="다음 달">›</button></div>`;
+    const m = view.month === 'all' ? thisMonth() : view.month;
+    if (view.hmode === 'year') return `<div class="mstep"><button class="btn" data-act="mprev" aria-label="이전 해">‹</button><b>${m.slice(0, 4)}</b><button class="btn" data-act="mnext" aria-label="다음 해">›</button></div>`;
+    return `<div class="mstep"><button class="btn" data-act="mprev" aria-label="이전 달">‹</button><b>${m.slice(0, 4)}.${m.slice(5)}</b><button class="btn" data-act="mnext" aria-label="다음 달">›</button></div>`;
   }
+  const hmodeSeg = () => `<div class="seg hseg" role="group" aria-label="보기 단위"><button type="button" data-act="hmode" data-v="month" aria-pressed="${view.hmode !== 'year'}">월별</button><button type="button" data-act="hmode" data-v="year" aria-pressed="${view.hmode === 'year'}">연도별</button></div>`;
   function card(p) {
     const st = dueState(p), nx = ACTIVE[ACTIVE.indexOf(p.status) + 1] || '등록완료';
     return `<div class="card ${st}" data-open="${esc(p.id)}" tabindex="0" role="button">
@@ -555,7 +560,9 @@ const DEFAULT_SETTINGS = {
       <button class="next" data-next="${esc(p.id)}" title="${esc(nx)}(으)로">${esc(nx)} →</button></div></div>`;
   }
   function renderHome() {
-    const ms = inMonth(view.month), act = all().filter(p => ACTIVE.includes(p.status)).sort(byDue);
+    if (view.month === 'all') view.month = thisMonth();
+    const yr = view.hmode === 'year', lab = yr ? `${view.month.slice(0, 4)}년` : mLabel(view.month);
+    const ms = yr ? all().filter(p => (p.month || '').startsWith(view.month.slice(0, 4))) : inMonth(view.month), act = all().filter(p => ACTIVE.includes(p.status)).sort(byDue);
     const late = act.filter(p => dueState(p) === 'late'), soon = act.filter(p => dueState(p) === 'soon');
     const colors = ms.reduce((a, p) => a + colorsOf(p).length, 0), feeSum = ms.reduce((a, p) => a + fee(p), 0);
     const doneM = ms.filter(p => DONE.includes(p.status));
@@ -564,13 +571,13 @@ const DEFAULT_SETTINGS = {
     const cnt = months.map(m => { const l = inMonth(m); return { m, d: l.filter(p => DONE.includes(p.status)).length, a: l.filter(p => !DONE.includes(p.status)).length }; });
     const max = Math.max(1, ...cnt.map(c => c.a + c.d));
     $('#main').innerHTML = `
-      <div class="row"><h1>작업 현황</h1><span class="spacer"></span>${monthStep()}<button class="btn primary" data-act="new">+ 제품 추가</button></div>
+      <div class="row"><h1>작업 현황</h1><span class="spacer"></span>${hmodeSeg()}${monthStep()}<button class="btn primary" data-act="new">+ 제품 추가</button></div>
       <div class="kpis">
-        <div class="kpi"><span>${mLabel(view.month)} 제품</span><b>${ms.length}</b><small>컬러 ${colors}개</small></div>
-        <div class="kpi"><span>${mLabel(view.month)} 완료</span><b>${doneM.length}</b><small>등록완료 · 메일전송</small></div>
+        <div class="kpi"><span>${lab} 제품</span><b>${ms.length}</b><small>컬러 ${colors}개</small></div>
+        <div class="kpi"><span>${lab} 완료</span><b>${doneM.length}</b><small>등록완료 · 메일전송</small></div>
         <div class="kpi"><span>마감 3일 안</span><b>${soon.length}</b><small>진행 중인 제품 전체</small></div>
         <div class="kpi"><span>마감 지남</span><b class="${late.length ? 'bad' : ''}">${late.length}</b><small>${late.length ? '아래 보드에 빨간 줄' : '없어요'}</small></div>
-        <div class="kpi"><span>${mLabel(view.month)} 촬영비</span><b>${won(feeSum / 10000)}<small>만원</small></b><small>기준정보 단가 기준</small></div>
+        <div class="kpi"><span>${lab} 촬영비</span><b>${won(feeSum / 10000)}<small>만원</small></b><small>기준정보 단가 기준</small></div>
       </div>
       ${empty ? `<div class="empty"><b>아직 제품이 없어요.</b>제품을 추가하거나 예전 엑셀에서 붙여 넣어 시작하세요.
         <div class="row"><button class="btn primary" data-act="new">+ 제품 추가</button><button class="btn" data-act="paste">엑셀에서 붙여넣기</button><button class="btn" data-act="demo">예시 데이터 30건 보기</button></div></div>` : `
@@ -578,12 +585,12 @@ const DEFAULT_SETTINGS = {
       <div class="board">
         ${ACTIVE.map(s => { const l = act.filter(p => p.status === s); return `<div class="col c-${s}"><div class="col-h"><b>${s}</b><span>${l.length}</span></div>
           <div class="cards">${l.slice(0, 12).map(card).join('')}</div>${l.length > 12 ? `<a class="more" href="#list" data-golist="${s}">${l.length - 12}개 더 보기 →</a>` : ''}</div>`; }).join('')}
-        <div class="col c-done"><div class="col-h"><b>${mLabel(view.month)} 완료</b><span>${doneM.length}</span></div>
+        <div class="col c-done"><div class="col-h"><b>${lab} 완료</b><span>${doneM.length}</span></div>
           <div class="done-list">${doneM.sort((a, b) => (b.webDate || '').localeCompare(a.webDate || '')).slice(0, 8).map(p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><b style="font-weight:400">${esc(p.name || p.style)}</b><span class="num">${md(p.webDate)}</span></div>`).join('') || '<div><span>아직 없어요</span></div>'}</div></div>
       </div>`}
       <section class="sec">
         <div class="row"><h2>${y}년 월별 제품 수</h2><span class="spacer"></span><span class="legend"><span><i style="background:var(--fg);opacity:.8"></i>완료</span><span><i style="background:var(--accent)"></i>진행 중 · 보류</span></span></div>
-        <div class="bars">${cnt.map(c => `<button class="bar${c.m === view.month ? ' on' : ''}" data-month="${c.m}" aria-label="${mLabel(c.m)} ${c.a + c.d}개">
+        <div class="bars">${cnt.map(c => `<button class="bar${!yr && c.m === view.month ? ' on' : ''}" data-month="${c.m}" aria-label="${mLabel(c.m)} ${c.a + c.d}개">
           <span class="v">${c.a + c.d || ''}</span><span class="c"><i class="a" style="height:${c.a / max * 100}%"></i><i class="d" style="height:${c.d / max * 100}%"></i></span><span class="m">${mLabel(c.m)}</span></button>`).join('')}</div>
         <p class="note">막대를 누르면 그 달로 바뀌어요.</p>
       </section>
@@ -627,7 +634,7 @@ const DEFAULT_SETTINGS = {
       ${selN ? `<div class="bulk"><b style="font-weight:500">${selN}개 선택</b><span>상태를</span><select id="bulkst">${STATUS.map(s => `<option>${s}</option>`).join('')}</select>
         <button class="btn sm primary" data-act="bulkst">바꾸기</button><button class="btn sm danger" data-act="bulkdel">지우기</button><button class="link" data-act="bulkclear">선택 해제</button></div>` : ''}
       ${rows.length ? `<div class="scroll"><table class="list" id="plist"><thead><tr><th class="cb"><input type="checkbox" data-act="selall" aria-label="모두 선택" ${selN && selN === rows.length ? 'checked' : ''}></th>
-        <th>상태</th><th>등록마감</th><th>스타일넘버 · 브랜드</th><th>상품명</th><th class="hide-m">컬러</th><th class="hide-m">촬영</th><th class="hide-m">웹완성</th><th class="hide-m">마지막 수정</th></tr></thead><tbody>
+        <th>상태</th><th>등록마감</th><th>스타일넘버 · 브랜드</th><th>상품명</th><th class="hide-m">컬러</th><th class="hide-m">촬영</th><th class="hide-m">완료일</th><th class="hide-m">마지막 수정</th></tr></thead><tbody>
         ${shown.map(p => { const d = dupsOf(p).length, st = dueState(p); return `<tr data-open="${esc(p.id)}" class="${view.sel.has(p.id) ? 'sel' : ''}">
           <td class="cb"><input type="checkbox" data-sel="${esc(p.id)}" ${view.sel.has(p.id) ? 'checked' : ''} aria-label="선택"></td>
           <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}</td>
@@ -702,7 +709,7 @@ const DEFAULT_SETTINGS = {
       <p class="note" style="font-size:14px">예전 엑셀과 같은 열 순서로 만들어요. 복사해서 엑셀이나 구글 시트의 A열에 붙여 넣으면 돼요. 체크포인트는 1 · 2 · 3 숫자로 바뀌어요.</p>
       <div class="filters" style="margin-top:16px">
         <label class="f" style="width:auto">작업월<input type="month" id="exm" value="${esc(k.slice(0, 7))}"></label>
-        <label class="f" style="width:auto">웹완성일만<select id="exd"><option value="">그 달 전체</option>${webDates.map(d => `<option value="${d}"${d === k ? ' selected' : ''}>${md(d)}</option>`).join('')}</select></label>
+        <label class="f" style="width:auto">완료일만<select id="exd"><option value="">그 달 전체</option>${webDates.map(d => `<option value="${d}"${d === k ? ' selected' : ''}>${md(d)}</option>`).join('')}</select></label>
         <span class="spacer"></span>
         <button class="btn primary" data-act="copytsv" ${rows.length ? '' : 'disabled'}>제목 줄과 함께 복사 (${rows.length}개)</button>
         <button class="btn" data-act="copytsv2" ${rows.length ? '' : 'disabled'}>내용만 복사</button>
@@ -811,7 +818,7 @@ const DEFAULT_SETTINGS = {
             <label class="f">작업월<input type="month" id="e-month" data-f="month" value="${esc(d.month)}"></label>
             <label class="f">입고일<input type="date" id="e-inDate" data-f="inDate" value="${esc(d.inDate)}"></label>
             <label class="f">등록마감<input type="date" id="e-due" data-f="due" value="${esc(d.due)}"></label>
-            <label class="f">웹완성일<input type="date" id="e-webDate" data-f="webDate" value="${esc(d.webDate)}"></label>
+            <label class="f">완료일<input type="date" id="e-webDate" data-f="webDate" value="${esc(d.webDate)}"></label>
           </div>
           <div class="cprow"><span>상태</span><div class="seg">${STATUS.map(s => `<button type="button" data-seg="status" data-v="${s}" aria-pressed="${d.status === s}">${s}</button>`).join('')}</div></div>
           <div class="cprow"><span>작업유형</span><div class="seg">${TYPES.map(s => `<button type="button" data-seg="type" data-v="${s}" aria-pressed="${d.type === s}">${s}</button>`).join('')}</div></div>
@@ -984,7 +991,7 @@ const DEFAULT_SETTINGS = {
       <p class="note" style="margin:0">${restore ? "'백업 복사'로 받아 둔 내용을 붙여 넣으세요. 지금 목록이 그 내용으로 바뀌어요." : '예전 리스트 엑셀에서 제품 행을 A열(웹 완성 날짜)부터 AE열까지 골라 복사해 붙여 넣으세요. 제목 줄, 날짜 구분 줄, 메모 줄은 알아서 건너뛰어요.'}</p></div>
       <div class="pb"><textarea class="paste" id="t-in" placeholder="여기에 붙여넣기"></textarea>
         ${restore ? '' : `<div class="g g3" style="margin-top:12px"><label class="f">날짜에 쓸 연도<input id="t-year" inputmode="numeric" value="${view.year}"></label>
-          <label class="f">작업월 <small>비우면 웹완성일 → 입고일 순</small><input type="month" id="t-month"></label></div>`}
+          <label class="f">작업월 <small>비우면 완료일 → 입고일 순</small><input type="month" id="t-month"></label></div>`}
         <p class="note" id="t-info"></p></div>
       <div class="pf"><button class="btn primary" data-act="${restore ? 'dorestore' : 'doimport'}">${restore ? '복원하기' : '가져오기'}</button><button class="btn" data-act="close">취소</button></div>`;
     $('#dlg').hidden = false;
@@ -1105,12 +1112,13 @@ const DEFAULT_SETTINGS = {
     }
     if (d.delcolor) { const l = colorsOf(edit.draft); l.splice(+d.delcolor, 1); edit.draft.color = l.join(' / '); $('#e-color').value = edit.draft.color; refreshEdit(); return; }
     if (d.open && !d.act) { if (e.target.closest('.cb')) return; const p = products.get(d.open); if (p) openEdit(p, false); return; }
-    if (d.month) { view.month = d.month; if (d.month !== 'all') view.year = +d.month.slice(0, 4); view.sel.clear(); view.more = 150; render(); return; }
+    if (d.month) { if (view.page === 'home' && d.month !== 'all') view.hmode = 'month'; view.month = d.month; if (d.month !== 'all') view.year = +d.month.slice(0, 4); view.sel.clear(); view.more = 150; render(); return; }
     if (d.lstatus) { view.lstatus = d.lstatus; view.sel.clear(); render(); return; }
     if (d.delbrand) { delete settings.brands[d.delbrand]; await putSettings(); render(); return; }
     switch (d.act) {
       case 'new': newProduct(); break;
-      case 'mprev': case 'mnext': { const m = view.month === 'all' ? thisMonth() : view.month; view.month = ymAdd(m, d.act === 'mprev' ? -1 : 1); view.year = +view.month.slice(0, 4); render(); break; }
+      case 'hmode': view.hmode = d.v; render(); break;
+      case 'mprev': case 'mnext': { const m = view.month === 'all' ? thisMonth() : view.month; view.month = ymAdd(m, (d.act === 'mprev' ? -1 : 1) * (view.page === 'home' && view.hmode === 'year' ? 12 : 1)); view.year = +view.month.slice(0, 4); render(); break; }
       case 'yprev': case 'ynext': view.year += d.act === 'yprev' ? -1 : 1; if (view.month !== 'all') view.month = `${view.year}${view.month.slice(4)}`; render(); break;
       case 'more': view.more += 150; render(); break;
       case 'close': closeDlg(); break;
