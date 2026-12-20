@@ -227,6 +227,14 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .card .tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .card .tags .tag { font-size: 11px; padding: 0 6px; }
 .card.has-iss { box-shadow: inset 0 0 0 1px var(--danger); }
+.done-list { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; }
+.done-list div[data-open] { cursor: pointer; }
+.done-list div.hi { box-shadow: inset 2px 0 0 var(--danger); padding-left: 8px; }
+.done-list .dn { display: grid; gap: 3px; }
+.done-list .dn b { font-weight: 400; }
+.done-list .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.done-list .tags .tag { font-size: 11px; padding: 0 6px; }
+.done-list .dsub { margin: 8px 0 2px; font-size: 11.5px; color: var(--muted); }
 .cards { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; }
 .cempty { margin: 4px 6px 8px; font-size: 12.5px; color: var(--faint); }
 .btool { margin-top: 8px; }
@@ -630,7 +638,10 @@ const DEFAULT_SETTINGS = {
         ${ACTIVE.map(s => { const l = bAct.filter(p => p.status === s); return `<div class="col c-${s}"><div class="col-h"><b>${s}</b><span>${l.length}</span></div>
           <div class="cards">${l.slice(0, 80).map(card).join('') || '<p class="cempty">없음</p>'}</div>${l.length > 80 ? `<a class="more" href="#list" data-golist="${s}">${l.length - 80}개 더 · 리스트에서 보기 →</a>` : ''}</div>`; }).join('')}
         <div class="col c-done"><div class="col-h"><b>${lab} 완료</b><span>${doneM.length}</span></div>
-          <div class="done-list">${doneM.sort((a, b) => (b.webDate || '').localeCompare(a.webDate || '')).slice(0, 8).map(p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><b style="font-weight:400">${esc(p.name || p.style)}</b><span class="num">${md(p.webDate)}</span></div>`).join('') || '<div><span>아직 없어요</span></div>'}</div></div>
+          ${(() => { const issDone = all().filter(p => DONE.includes(p.status) && openIss(p).length && !doneM.includes(p));
+            const row = p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" class="${openIss(p).length ? 'hi' : ''}"><span class="dn"><b>${esc(p.name || p.style)}</b>${openIss(p).length ? `<span class="tags">${issTag(p)}</span>` : ''}</span><span class="num">${md(p.webDate)}</span></div>`;
+            const sorted = [...doneM].sort((a, b) => (openIss(b).length > 0) - (openIss(a).length > 0) || (b.webDate || '').localeCompare(a.webDate || ''));
+            return `<div class="done-list">${issDone.length ? `<p class="dsub">다른 달 완료 건 · 수정 요청 있음</p>${issDone.map(row).join('')}<p class="dsub">${lab} 완료</p>` : ''}${sorted.map(row).join('') || '<div><span>아직 없어요</span></div>'}</div>`; })()}</div>
       </div>`}
       <section class="sec">
         <div class="row"><h2>${y}년 월별 제품 수</h2><span class="spacer"></span><span class="legend"><span><i style="background:var(--fg);opacity:.8"></i>완료</span><span><i style="background:var(--accent)"></i>진행 중 · 보류</span></span></div>
