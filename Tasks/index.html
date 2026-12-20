@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex,nofollow">
+<style>#gate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,"Noto Sans KR",sans-serif}#gate form{width:260px;display:flex;flex-direction:column;gap:12px}#gate h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}#gate p{font-size:12px;color:#777;margin:0}#gate input{height:44px;border:1px solid #111;padding:0 12px;font-size:20px;letter-spacing:.3em;outline:none;border-radius:0}#gate input:focus{border-color:#0068FF}#gate button{height:40px;border:0;background:#111;color:#fff;font-size:13px;cursor:pointer;border-radius:0}#gate .err{color:#d33;min-height:16px}html.unlocked #gate{display:none}</style>
+<script>try{if(sessionStorage.getItem("tasks-ok")==="1")document.documentElement.classList.add("unlocked")}catch(e){}</script>
+<title>제품 리스트</title>
+<meta name="claude:search" content="패션 상세페이지 작업용 월별 제품 리스트와 작업 현황 관리 도구. 제품마다 스타일넘버, 컬러, 소재, 촬영 구성, 체크포인트, 실측 치수, 고시정보를 적고 입고부터 등록까지 진행 상태를 보드로 봅니다. 월별 정산과 등록용 표 복사도 됩니다. 흑백에 파랑 포인트의 업무용 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<style>
+/* 업무 관리(인테리어)와 같은 말투: 흑백 + #0068FF, Inter 숫자 + Noto Sans KR, 모서리 없는 사각형, 1px 선.
+   PICTURE: 진행 보드(입고 → 촬영 → 보정 → 상세제작) + 월별 막대. */
+:root {
+  --bg: #FFFFFF; --band: #F4F4F4; --fg: #101010; --muted: #6E6E6E; --faint: #ABABAB;
+  --line: #DCDCDC; --line-strong: #101010; --accent: #0068FF; --accent-soft: #EAF2FF; --accent-fg: #FFFFFF;
+  --btn-bg: #101010; --btn-fg: #FFFFFF; --danger: #CC4A00; --danger-soft: #FCEDE4; --ok: #0A7F4F; --warn-soft: #FFF4D6;
+  --font-num: 'Inter', 'Noto Sans KR', system-ui, sans-serif;
+  --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E0E0E; --band: #181818; --fg: #F2F2F2; --muted: #A0A0A0; --faint: #5C5C5C; --line: #2C2C2C;
+    --line-strong: #F2F2F2; --accent: #3D8BFF; --accent-soft: #0E1E38; --accent-fg: #06101F; --btn-bg: #F2F2F2; --btn-fg: #0E0E0E;
+    --danger: #FF8A3D; --danger-soft: #2A1708; --ok: #3CCB8A; --warn-soft: #2A2208; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E0E0E; --band: #181818; --fg: #F2F2F2; --muted: #A0A0A0; --faint: #5C5C5C; --line: #2C2C2C;
+  --line-strong: #F2F2F2; --accent: #3D8BFF; --accent-soft: #0E1E38; --accent-fg: #06101F; --btn-bg: #F2F2F2; --btn-fg: #0E0E0E;
+  --danger: #FF8A3D; --danger-soft: #2A1708; --ok: #3CCB8A; --warn-soft: #2A2208; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--fg); overflow-x: clip; font: 400 15px/1.55 var(--font-body); -webkit-font-smoothing: antialiased; word-break: keep-all; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.app { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--band); border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+.side .brand { font-size: 18px; font-weight: 500; letter-spacing: -0.03em; padding: 0 10px 18px; }
+.side .brand span { display: block; font-size: 12px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.nav { appearance: none; border: 0; background: none; text-align: left; padding: 10px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 42px; color: var(--fg); text-decoration: none; }
+.nav:hover { background: var(--bg); }
+.nav[aria-current="page"] { background: var(--bg); color: var(--accent); font-weight: 500; box-shadow: inset 2px 0 0 var(--accent); }
+.side .grow { flex: 1; }
+.side .foot { font-size: 12px; color: var(--muted); padding: 10px; line-height: 1.5; margin: 0; }
+.badge { font-family: var(--font-num); font-size: 11.5px; font-weight: 500; background: var(--danger); color: #fff; padding: 1px 7px; min-width: 20px; text-align: center; }
+.badge:empty { display: none; }
+.main { padding: 28px clamp(16px, 3vw, 40px) 80px; max-width: 1320px; width: 100%; }
+
+h1 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 400; letter-spacing: -0.035em; margin: 0; line-height: 1.25; }
+h2 { font-size: 16px; font-weight: 500; margin: 0; letter-spacing: -0.01em; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--bg); padding: 9px 16px; min-height: 40px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: border-color .15s, background-color .15s, color .15s; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.accent { border-color: var(--accent); color: var(--accent); }
+.btn.accent:hover { background: var(--accent-soft); }
+.btn.danger:hover, .btn.danger.armed { border-color: var(--danger); color: var(--danger); }
+.btn.sm { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+.link { appearance: none; border: 0; background: none; padding: 6px 0; color: var(--muted); font-size: 14px; }
+.link:hover { color: var(--accent); }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; min-height: 40px; width: 100%; }
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); align-content: start; }
+label.f small { color: var(--faint); font-size: 12px; }
+.empty { padding: 44px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); }
+.empty b { display: block; color: var(--fg); font-weight: 500; font-size: 16px; margin-bottom: 6px; }
+.empty .row { justify-content: center; margin-top: 16px; }
+.note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+
+/* 상태 태그 */
+.tag { display: inline-block; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.tag.s-입고 { color: var(--muted); }
+.tag.s-촬영, .tag.s-보정, .tag.s-상세제작 { color: var(--accent); border-color: var(--accent); }
+.tag.s-상세제작 { background: var(--accent-soft); }
+.tag.s-등록완료 { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
+.tag.s-메일전송 { color: var(--ok); border-color: var(--ok); }
+.tag.s-보류 { color: var(--faint); border-style: dashed; }
+.tag.urg { color: #fff; background: var(--danger); border-color: var(--danger); }
+.tag.dup { color: var(--danger); border-color: var(--danger); }
+.tag.demo { color: var(--faint); border-style: dashed; }
+.due { font-family: var(--font-num); white-space: nowrap; }
+.due.late { color: var(--danger); font-weight: 500; }
+.due.soon { color: var(--accent); font-weight: 500; }
+
+/* 숫자 띠 */
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line-strong); margin: 20px 0 26px; }
+.kpi { padding: 14px 16px 16px 0; border-right: 1px solid var(--line); }
+.kpi + .kpi { padding-left: 16px; }
+.kpi:last-child { border-right: 0; }
+.kpi span { font-size: 12.5px; color: var(--muted); }
+.kpi b { display: block; font-family: var(--font-num); font-weight: 300; font-size: 30px; letter-spacing: -0.03em; line-height: 1.15; }
+.kpi:first-child b { color: var(--accent); }
+.kpi b.bad { color: var(--danger); }
+.kpi small { font-size: 12px; color: var(--muted); }
+.mstep { display: inline-flex; align-items: center; gap: 2px; }
+.mstep b { font-family: var(--font-num); font-weight: 400; font-size: 17px; min-width: 96px; text-align: center; }
+.mstep .btn { min-width: 40px; justify-content: center; padding-inline: 0; }
+
+/* 보드 */
+.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.col { background: var(--band); display: flex; flex-direction: column; min-height: 220px; }
+.col-h { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; border-top: 2px solid var(--faint); }
+.col-h b { font-weight: 500; }
+.col-h span { font-family: var(--font-num); font-size: 20px; font-weight: 300; }
+.col.c-촬영 .col-h, .col.c-보정 .col-h, .col.c-상세제작 .col-h { border-top-color: var(--accent); }
+.col.c-done .col-h { border-top-color: var(--fg); }
+.cards { display: grid; gap: 6px; padding: 0 6px 6px; align-content: start; }
+.card { background: var(--bg); border: 1px solid var(--line); padding: 9px 10px 8px; display: grid; gap: 3px; cursor: pointer; font-size: 13.5px; text-align: left; }
+.card:hover { border-color: var(--fg); }
+.card.late { border-left: 3px solid var(--danger); }
+.card.soon { border-left: 3px solid var(--accent); }
+.card .top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.card .st { font-family: var(--font-num); font-size: 12.5px; color: var(--muted); }
+.card b { font-weight: 500; line-height: 1.35; }
+.card .meta { display: flex; justify-content: space-between; gap: 6px; align-items: flex-end; font-size: 12px; color: var(--muted); }
+.card .next { white-space: nowrap; flex: none; appearance: none; border: 1px solid var(--line); background: var(--bg); font-size: 12px; padding: 2px 8px; min-height: 28px; color: var(--muted); }
+.card .next:hover { border-color: var(--accent); color: var(--accent); }
+.col .more { font-size: 12.5px; color: var(--muted); padding: 4px 12px 10px; }
+.done-list { display: grid; gap: 0; padding: 0 12px 10px; font-size: 13px; }
+.done-list div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.done-list span { color: var(--muted); }
+
+/* 월 막대 */
+.sec { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
+.bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: 14px; height: 170px; }
+.bar { appearance: none; border: 0; background: none; padding: 0; display: grid; grid-template-rows: 18px minmax(0, 1fr) 24px; cursor: pointer; min-width: 0; }
+.bar .v { font-family: var(--font-num); font-size: 11.5px; text-align: center; white-space: nowrap; }
+.bar .c { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--line-strong); }
+.bar .c i { display: block; width: min(30px, 70%); }
+.bar .c i.a { background: var(--accent); }
+.bar .c i.d { background: var(--fg); opacity: .8; }
+.bar .m { font-size: 12px; color: var(--muted); text-align: center; padding-top: 4px; }
+.bar.on { background: var(--band); }
+.bar.on .m { color: var(--fg); font-weight: 500; }
+.bar:hover .c i { outline: 1px solid var(--fg); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+
+/* 목록 */
+.mchips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 18px; }
+.fchip { appearance: none; border: 1px solid var(--line); background: var(--bg); padding: 6px 12px; font-size: 13px; min-height: 38px; display: inline-flex; gap: 6px; align-items: baseline; }
+.fchip small { font-family: var(--font-num); color: var(--muted); font-size: 12px; }
+.fchip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.fchip[aria-pressed="true"] small { color: var(--bg); opacity: .7; }
+.fchip:disabled { color: var(--faint); cursor: default; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.filters select, .filters input { width: auto; min-height: 38px; font-size: 14px; }
+.filters input[type=search] { min-width: 220px; }
+.bulk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: var(--accent-soft); margin-top: 12px; font-size: 14px; }
+.bulk select { width: auto; min-height: 34px; font-size: 14px; }
+.scroll { overflow-x: auto; }
+.list { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-strong); font-size: 14px; margin-top: 12px; }
+.list th { text-align: left; font-weight: 400; font-size: 12.5px; color: var(--muted); padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.list td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover { background: var(--band); }
+.list tbody tr.sel { background: var(--accent-soft); }
+.list .r { text-align: right; white-space: nowrap; }
+.list .sty b { font-family: var(--font-num); font-weight: 500; }
+.list .sty span, .list .nm span { display: block; font-size: 12.5px; color: var(--muted); }
+.list input[type=checkbox] { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); }
+.list td.cb, .list th.cb { width: 36px; }
+button.more { appearance: none; display: block; width: 100%; margin-top: -1px; padding: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 14px; }
+button.more:hover { background: var(--band); }
+
+/* 정산 · 등록용 표 */
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; border-top: 1px solid var(--line-strong); }
+.tbl th { text-align: right; font-weight: 400; font-size: 12.5px; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl td { padding: 8px; border-bottom: 1px solid var(--line); text-align: right; font-family: var(--font-num); white-space: nowrap; }
+.tbl tr.zero td { color: var(--faint); }
+.tbl tr.tot td { font-weight: 500; border-top: 1px solid var(--line-strong); }
+.tbl td.big { color: var(--accent); font-weight: 500; }
+.tbl.raw td, .tbl.raw th { text-align: left; font-family: var(--font-body); font-size: 12.5px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+
+/* 기준정보 */
+.cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.kv { border-top: 1px solid var(--line-strong); margin-top: 12px; }
+.kv label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.kv label input { text-align: right; font-family: var(--font-num); min-height: 36px; }
+.kv label.wide { grid-template-columns: 150px minmax(0, 1fr); }
+.kv label.wide input { text-align: left; font-family: inherit; }
+details.ref { margin-top: 14px; border-top: 1px solid var(--line); }
+details.ref summary { cursor: pointer; padding: 12px 0; font-size: 14.5px; }
+details.ref summary small { color: var(--muted); margin-left: 6px; }
+.reflist { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 18px; font-size: 13px; padding-bottom: 12px; }
+.reflist div { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.reflist b { font-family: var(--font-num); font-weight: 500; min-width: 30px; }
+.reflist.wide { grid-template-columns: minmax(0, 1fr); }
+.addrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.addrow input { width: auto; flex: 1 1 140px; min-height: 36px; font-size: 14px; }
+.store { padding: 12px 14px; background: var(--band); font-size: 13.5px; margin-top: 12px; }
+.store b { font-weight: 500; }
+
+/* 편집 창 */
+.dlg { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / .45); display: flex; justify-content: flex-end; }
+.dlg[hidden] { display: none; }
+.panel { background: var(--bg); width: min(880px, 100%); height: 100%; overflow: auto; display: flex; flex-direction: column; }
+.panel.small { width: min(640px, 100%); height: auto; max-height: 100%; margin: auto; }
+.ph { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line-strong); padding: 16px 22px 12px; display: grid; gap: 8px; }
+.ph .ttl { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ph h2 { font-size: 21px; font-weight: 400; letter-spacing: -0.03em; }
+.ph .auto { font-size: 13px; color: var(--muted); display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.ph .auto b { color: var(--fg); font-weight: 500; }
+.ph .auto .warn { color: var(--danger); }
+.pb { padding: 6px 22px 30px; display: grid; gap: 0; }
+.pf { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 22px; display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.grp { padding: 18px 0 4px; border-bottom: 1px solid var(--line); }
+.grp > h3 { font-size: 13px; font-weight: 500; margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; }
+.grp > h3 small { font-weight: 400; color: var(--muted); }
+.g { display: grid; gap: 10px; margin-bottom: 12px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.span2 { grid-column: span 2; }
+.span3 { grid-column: span 3; }
+.full { grid-column: 1 / -1; }
+.seg { display: flex; flex-wrap: wrap; }
+.seg button { appearance: none; border: 1px solid var(--line); background: var(--bg); padding: 6px 10px; font-size: 13.5px; min-height: 38px; margin: 0 -1px -1px 0; }
+.seg button:hover { border-color: var(--fg); position: relative; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); position: relative; }
+.cprow { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; padding: 4px 0; font-size: 13.5px; }
+.cprow span { color: var(--muted); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); padding: 2px 4px 2px 8px; font-size: 13px; font-family: var(--font-num); }
+.chip.bad { border-color: var(--danger); color: var(--danger); }
+.chip button { appearance: none; border: 0; background: none; color: var(--faint); width: 26px; height: 26px; font-size: 15px; }
+.chip button:hover { color: var(--danger); }
+.ck { display: flex; gap: 8px; align-items: center; font-size: 14px; min-height: 40px; cursor: pointer; }
+.ck input { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); }
+.newbrand { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto auto; gap: 8px; align-items: end; padding: 12px; background: var(--accent-soft); margin-bottom: 12px; }
+.newbrand[hidden] { display: none; }
+@media (max-width: 600px) { .newbrand { grid-template-columns: minmax(0, 1fr); } }
+.preview { font-size: 13.5px; background: var(--band); padding: 10px 12px; margin-top: 4px; overflow-wrap: anywhere; }
+.preview.none { color: var(--faint); }
+.sug { font-size: 12.5px; color: var(--muted); }
+.sug button { font-size: 12.5px; padding: 0; }
+textarea { min-height: 70px; resize: vertical; }
+textarea.paste { min-height: 220px; font-family: var(--font-num); font-size: 12px; }
+
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 40; background: var(--fg); color: var(--bg); padding: 10px 14px 10px 18px; display: flex; gap: 14px; align-items: center; font-size: 14px; max-width: calc(100vw - 32px); }
+.toast[hidden] { display: none; }
+body.dlg-open .toast { bottom: 84px; }
+.toast button { appearance: none; border: 0; background: none; color: var(--accent); font-weight: 500; padding: 6px; }
+
+@media (max-width: 1100px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .col.c-done { grid-column: 1 / -1; min-height: 0; }
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .side .brand { padding: 0 10px 0 4px; }
+  .side .grow, .side .foot { display: none; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi, .kpi + .kpi { padding: 12px 10px 12px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .g4, .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bars { gap: 2px; }
+  .bar .v { font-size: 10px; }
+}
+@media (max-width: 600px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .col { min-height: 0; }
+  .g2, .g3 { grid-template-columns: minmax(0, 1fr); }
+  .span2, .span3 { grid-column: auto; }
+  .list .hide-m { display: none; }
+  .ph, .pb, .pf { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="gate"><form autocomplete="off"><h1>제품 리스트</h1><p>비밀번호를 입력하세요</p><input id="gate-pw" type="password" inputmode="numeric" autofocus><button type="submit">들어가기</button><p class="err" id="gate-err"></p></form></div>
+<script>(function(){var H="f79b8977720743f5e7c8b5b2e3813a8a4cc9aacd97eb20fcf41a7169e66ec1b9",f=document.querySelector("#gate form"),i=document.getElementById("gate-pw");
+async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+f.addEventListener("submit",async function(e){e.preventDefault();if(await sha(i.value)===H){try{sessionStorage.setItem("tasks-ok","1")}catch(_){}document.documentElement.classList.add("unlocked")}else{document.getElementById("gate-err").textContent="비밀번호가 맞지 않아요";i.value="";i.focus()}});
+if(!document.documentElement.classList.contains("unlocked"))setTimeout(function(){i.focus()},50);})();</script>
+
+
+<div class="app">
+  <aside class="side" aria-label="메뉴">
+    <div class="brand">제품 리스트<span>상세페이지 작업 관리</span></div>
+    <a class="nav" href="#home" data-nav="home">작업 현황 <span class="badge" id="badge-late"></span></a>
+    <a class="nav" href="#list" data-nav="list">제품 리스트</a>
+    <a class="nav" href="#settle" data-nav="settle">정산</a>
+    <a class="nav" href="#export" data-nav="export">등록용 표</a>
+    <div class="grow"></div>
+    <a class="nav" href="#settings" data-nav="settings">기준정보 · 데이터</a>
+    <p class="foot" id="storefoot">불러오는 중…</p>
+  </aside>
+  <main class="main" id="main"><p class="note">불러오는 중…</p></main>
+</div>
+
+<div class="dlg" id="dlg" hidden><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-msg"></span><button id="toast-undo">되돌리기</button></div>
+
+<script id="ref" type="application/json">{"brands":{"ML":"KDR_밀리밤","TG":"KDR_더데이걸","LB":"KDR_리틀브렌","CK":"KDR_치크","RG":"KDR_로엠걸즈","ST":"멜본","SU":"이즈멜본","AN":"애니바디(Anybody)","AT":"KDR_앙떼떼","UL":"KDR_유솔","CI":"KDR_신디키즈","IK":"KDR_인디고키즈","CD":"신디(CINDY)","ID":"KDR_일로딜로","DA":"데이텀(DATUM)","NC":"LX_(주)이랜드글로벌 NC베이직","TR":"트렌드컬렉션","EN":"이엔씨(ENC)","ED":"KDR_셀덴","BT":"KDR_보보트리","AL":"알토","CM":"씨엠큐브","TU":"튜브","OS":"오스본","MO":"모스코나","SO":"쏘시에","TA":"타마라","MT":"몬티니","JV":"제이빔","IB":"인디고뱅크","VK":"미닝스(minnings)","MI":"비아니키즈(VK)","UN":"국내 스포츠-언더아머","BJ":"국내 스포츠-블루마운틴","MN":"SAP","LA":"란찌(Lanzi)","TT":"엠아이수트","AF":"아우프","TP":"티핑스(TIPPINGS)","BB":"바비잡화(Barbie)","BL":"비올(Beall)","BA":"비욘드(BEYOND)","LG":"레그리그","FX":"펠릭스키즈","N8":"국내스포츠(나이키)","BO":"보에띠","HN":"젠토 /비아트 /헌트 /애니바디샵","BV":"젠토 /비아트 /헌트 /애니바디샵","GN":"젠토 /비아트 /헌트 /애니바디샵"},"items":{"AB":"액세서리(벨트/스타킹)","AC":"모자","AF":"잡화","AG":"장갑","AK":"가방","AM":"머플러","AP":"신발류(슬리퍼/운동화)","AR":"수영복","AS":"캔버스화(유솔)","AY":"양말","BA":"변형블라우스","BB":"블라우스(#)","BC":"캐주얼가방(비아니)","BD":"왕골숄더","BH":"비치가방조리세트","BI":"가방(손뜨개)","BK":"가방","BL":"블라우스","BN":"나시블라우스","BR":"브라","BT":"벨트","BW":"우븐블라우스","CK":"가디건","CM":"가디건","CW":"가디건우븐","FL":"슬립","GM":"트레이닝스타일-상의","GN":"가운","GW":"트레이닝복","HA":"티셔츠류반발티변형","HB":"티셔츠(#)","HN":"나시류","HS":"스트라이프반팔티","HW":"티셔츠류반발티무지","JA":"변형자켓","JC":"코트","JD":"다운자켓","JE":"청자켓","JH":"하프자켓(코트)","JJ":"일반점퍼","JK":"자켓","JL":"가죽자켓","JM":"점퍼","JP":"패딩및기타","JQ":"자켓","JS":"팬츠","JT":"트렌치코트","JW":"모직자켓","KA":"변형스웨터","KC":"니트가디건(니트폴라티)","KL":"목이올라오는니트","KN":"스웨터(#)","KR":"라운드스웨터","KT":"니트","KV":"브이넥스웨터","KW":"요꼬스웨터","LA":"긴팔변형","LB":"티셔츠","LG":"레이스거들/내의","LO":"라운지","LW":"티셔츠류긴팔무지","MA":"변형맨투맨","MH":"맨투맨후드","MP":"남성팬티","MR":"남성런닝","MS":"상하의세트","MT":"웜업맨투맨","MW":"무지맨투맨","MZ":"집업","OJ":"진원피스","OK":"스웨터원피스","OM":"원피스","ON":"우븐나시원피스","OP":"원피스","OW":"원피스","PP":"파자마","RA":"변형런닝","RC":"무지런닝","RN":"나시런닝","RP":"기본전사런닝","RT":"런닝류 세트","RW":"기본무지런닝","SC":"런닝 /팬티세트","SD":"스카프","SH":"세트반팔티","SJ":"쟈켓세트","SK":"세트스웨터(투피스)","SL":"세트긴팔티","SM":"다이마루웜업셋","SN":"세트나시","SO":"세트원피스","SR":"세트런닝","SU":"우주복","SV":"세트조끼","SW":"세트스커트","SY":"세트남방","TA":"변형바지","TC":"면바지","TG":"트레이닝스타일-하의","TH":"반바지","TJ":"청바지","TL":"긴바지","TM":"다이마루바지","TO":"코듀로이바지","TR":"트렁크팬티","TS":"스커트","TV":"오버올","TW":"무지바지","VD":"베스트","VK":"스웨터조끼","VM":"니트조끼","VT":"베스트(#)","VW":"우븐조끼","WC":"로퍼","WD":"슬리퍼","WH":"스커트","WI":"샌들","WJ":"청스커트","WL":"샌들","WM":"다이마루스커트","WN":"샌들","WP":"여성팬티","WR":"여성런닝","YA":"남방","YB":"칼라형블라우스","YC":"체크셔츠","YN":"나시셔츠","YS":"스트라이프셔츠","YW":"무지셔츠"},"cats":{"MLJP":["2400101103","2110557810","2104514660"],"MLMS":["2400101090","2110557817","2104514676"],"MLOW":["2400101188","2110557819","2104514672"],"MLCK":["2400101174","2110557821","2104514658"],"MLJA":["2400101176","2110557822","2104514660"],"MLJK":["2400101099","2110557822","2104514659"],"MLJL":["2400101094","2110557822","2104514659"],"MLLA":["2400101162","2110557816","2104514665"],"MLMA":["2400101083","2110557815","2104514662"],"MLRA":["2400101087","2110557816","2104514664"],"MLTA":["2400101117","2110557813","2104514668"],"MLTC":["2400101113","2110557814","2104514671"],"MLTJ":["2400101118","2310002486","2104514670"],"MLWH":["2400101193","2110557818","2104514666"],"MLBL":["2400101162","2110557816","2104514665"],"TGJA":["2400101262","2110557828","2008465101"],"TGJM":["2400101261","2110557828","2008465098"],"TGLA":["2400101250","2110557835","2008465124"],"TGMH":["2400101255","2110557834","2008465121"],"TGTJ":["2400101284","2110557831","2008465129"],"LBMA":["2400101208","2110557834","2008465121"],"LBRA":["2400101211","2110557835","2008465123"],"LBTM":["2400101231","2110557833","2008465130"],"LBJM":["2400101221","2110557828","2008465098"],"TGBW":["2400101248","2110557826","2008465122"],"CKJA":["2400101176","2110557822","2104514660"],"CKJP":["2400101183","2110557810","2104514660"],"RGJA":["2400101176","2110557822","2104514660"],"RGKA":["2400101158","2110557821","2104514661"],"RGMA":["2400101161","2310002484","2104514662"],"RGOM":["2400101188","2110557819","2104514673"],"RGOW":["2400101188","2110557819","2104514673"],"STCK":["2400100778","2110558366",""],"STKA":["1600070380","2110558372",""],"STKL":["1600070380","2110558372",""],"STKR":["1600071319","2110558370",""],"STVW":["2400100785","2110558380",""],"STYC":["1600069422","2110558332",""],"STJD":["2400100826","2110558200",""],"STJW":["2400100805","2110558231",""],"STTC":["1600071321","2110558356",""],"STTJ":["1600068620","2110558396",""],"STTS":["2400100850","2110558356",""],"SUJD":["2400100825","2110558200",""],"SUJF":["2400100817","2110558228",""],"ANPA":["1600072285","2110558037",""],"ANJS":["1600069468","2110558070",""],"ANLB":["1600068886","2110558070",""],"ANLH":["1600069469","2110558070",""],"ATPJ":["2400101298","2110557858","2104514750"],"ATUS":["2400101292","2110557855","2104514748"],"CKBA":["2400101159","2110557820","2104514663"],"CKOM":["2400101188","2110557819","2104514674"],"LAYS":["2400100639","2110557402",""],"RGLW":["2400101159","2110557820","2104514663"],"TTYW":["2400100639","2110557402",""],"ULJA":["2400101220","2110557828","2008465101"],"CITH":["2400101204","2110557813","2104514670"],"RGOK":["2400101188","2110557819","2104514674"],"RGRA":["2400101165","2110557816","2104514664"],"RGSM":["2400101169","2110557817","2104514676"],"RGTA":["2400101199","2110557813","2104514668"],"RGTJ":["2400101203","2310002486","2104514670"],"ANPD":["1600071315","2110558039",""],"CITJ":["2400101203","2310002486","2104514670"],"CKTJ":["2400101203","2310002486","2104514670"],"IKTC":["2400101113","2110557814","2104514671"],"LBJA":["2400101221","2110557828","2008465098"],"IKTJ":["2400101118","2310002486","2104514670"],"ANPR":["1600072279","2110558067",""],"CIKA":["2400101158","2110557821","2104514661"],"CKMA":["2400101161","2310002484","2104514662"],"CKTM":["2400101200","2110557814","2104514671"],"IDTJ":["2400101119","2110557812","2104514670"],"TGMA":["2400101249","2110557834","2008465121"],"TGTA":["2400101281","2110557833","2008465130"],"ULTJ":["2400101241","2110557831","2008465129"],"MLKA":["2400101158","2110557821","2104514661"],"MLTS":["2400101120","2110557811","2104514667"],"MLVK":["2400101157","2110557822","2104514658"],"MLAC":["2400101396","2110557874","2008465182"],"ANPJ":["2400101298","2110557858","2104514750"],"ANVG":["1600071310","2110558040",""],"ANVJ":["2400101299","2110557859","2104514755"],"ANVT":["1600071598","2110558038",""],"ANVY":["1600067964","2110558040",""],"CILA":["2400101162","2110557816","2104514665"],"CKCK":["2400101174","2110557821","2104514658"],"CKLA":["2400101162","2110557816","2104514665"],"CKSM":["2400101168","2110557817","2104514676"],"CKTC":["2400101200","2110557814","2104514671"],"IDKA":["2400101080","2110557821","2104514661"],"IDMH":["2400101089","2110557815","2104514662"],"IDOW":["2400101188","2110557819","2104514672"],"IDSM":["2400101168","2110557817","2104514676"],"IKMA":["2400101083","2310002484","2104514662"],"IKTM":["2400101110","2110557814","2104514671"],"LBMH":["2400101213","2110557834","2008465121"],"LBYC":["2400101207","2110557826","2008465122"],"RGAY":["2400101379","2110557867","2008465178"],"TGAY":["2400101379","2110557867","2008465178"],"TGTM":["2400101281","2110557833","2008465130"],"ULCK":["2400101217","2110557827","2008465099"],"ULHA":["2400101211","2110557835","2008465123"],"ULKA":["2400101206","2110557827","2008465119"],"ULLA":["2400101209","2110557835","2008465124"],"ANPK":["1600066715","2110558067",""],"ANPY":["1600071315","2110558039",""],"IDJM":["2400101097","2110557822","2104514657"],"LBTJ":["2400101241","2110557831","2008465129"],"CDRP":["1600072347","2110557399",""],"CICK":["2400101174","2110557821","2104514658"],"IKLA":["2400101084","2110557816","2104514665"],"IKYC":["2400101081","2110557820","2104514663"],"RGVK":["2400101157","2409006496","2104514658"],"TGRN":["2400101252","2110557835","2008465123"],"TGRP":["2400101253","2110557835","2008465123"],"CIMA":["2400101161","2310002484","2104514662"],"CITC":["2400101200","2110557814","2104514671"],"CIWH":["2400101192","2110557818","2104514666"],"CIMS":["2400101168","2110557817","2104514676"],"CDTM":["1600068855","2110557396",""],"ANPE":["1600071315","2110558039",""],"ANPF":["1600068557","2110558067",""],"ANRM":["1600068556","2110558066",""],"CKRT":["2400101168","2110557817","2104514676"],"IKJA":["2400101096","2110557822","2104514660"],"ULYC":["2400101207","2110557826","2008465122"],"ATLA":["2400101291","2110557855","2104514747"],"IDVK":["2400101079","2110557822","2104514658"],"IDWH":["2400101193","2110557818","2104514666"],"LBLA":["2400101250","2110557835","2008465124"],"SUCK":["1600072288","2110558366",""],"SUKR":["1600070380","2110558372",""],"TGBR":["2400101299","2110557859","2104514755"],"TGPA":["2400101298","2110557858","2104514752"],"TGWP":["2400101298","2110557858","2104514750"],"TGWR":["2400101296","2110557857","2104514751"],"DATJ":["2400100169","2110558396",""],"DATC":["2400100203","2110558356",""],"ANVC":["1600067964","2110558040",""],"CITM":["2400101200","2110557814","2104514671"],"IDTM":["2400101110","2110557814","2104514671"],"LBTC":["2400101231","2110557833","2008465130"],"MLVW":["2400101180","2409006496","2104514658"],"RGCK":["2400101174","2110557821","2104514658"],"RGTM":["2400101200","2110557814","2104514671"],"TGRA":["2400101253","2110557835","2008465123"],"TGWH":["2400101273","2110557824","2008465125"],"ULWH":["2400101273","2110557824","2008465125"],"MLTH":["2400101121","2110557813","2104514670"],"RGJP":["2400101183","2110557810","2104514660"],"RGLA":["2400101162","2110557816","2104514665"],"RGWH":["2400101192","2110557818","2104514666"],"ANLP":["1600069469","2110558042",""],"ANVE":["1600067964","2110558040",""],"IDCK":["2400101174","2110557821","2104514658"],"IDYC":["2400101081","2110557820","2104514663"],"ULRA":["2400101211","2110557835","2008465123"],"CIAC":["2400101379","2110557867","2008465178"],"IDAY":["2400101379","2110557867","2008465178"],"TGAK":["2400101320","2110557866","2008465173"],"ANPM":["1600071315","2110558039",""],"DAJA":["2400100821","2110558199",""],"DAJQ":["2400100813","2110558234",""],"DATS":["2400100203","2110558357",""],"DAYW":["1600067606","2110558334",""],"DABL":["2400100791","2110558336",""],"CIJP":["2400101183","2110557810","2104514660"],"CDMH":["1600072347","2110557398",""],"CIOM":["2400101161","2110557815","2104514662"],"CKSV":["2400101169","2110557817","2104514676"],"IDTC":["2400101110","2110557814","2104514671"],"IKTA":["2400101117","2110557813","2104514668"],"LBKA":["2400101246","2110557827","2008465119"],"LBTH":["2400101242","2110557832","2008465129"],"TGMS":["2400101270","2110557823","2008465134"],"ULTM":["2400101231","2110557833","2008465130"],"MLTM":["2400101113","2110557814","2104514671"],"ULMH":["2400101213","2110557834","2008465121"],"LBRN":["2400101252","2110557835","2008465123"],"TGAH":["2400101361","2110557868","2008465176"],"RGHK":["2400101399","2110557869","2008465175"],"ATPD":["2400101298","2110557858","2104514750"],"RGWC":["2400101347","2110557861","2008465168"],"MLRT":["2400101091","2110557817","2104514676"],"ANPP":["1600072286","2110558039",""],"ANVP":["1600067964","2110558040",""],"ATVJ":["2400101296","2110557857","2104514751"],"CIJK":["2400101179","2110557822","2104514659"],"CIJM":["2400101177","2110557822","2104514657"],"CIOW":["2400101188","2110557819","2104514672"],"IDJA":["2400101096","2110557822","2104514660"],"IDRA":["2400101165","2110557816","2104514664"],"IDRN":["2400101164","2110557816","2104514664"],"MLAY":["2400101379","2110557867","2008465178"],"NCRW":["1600073615","2110557623",""],"TGTH":["2400101285","2110557832","2008465129"],"ULJM":["2400101221","2110557828","2008465098"],"ULMA":["2400101208","2110557834","2008465121"],"ULTA":["2400101237","2110557832","2008465127"],"ULTC":["2400101238","2110557833","2008465130"],"CDJA":["2400100822","2110557395",""],"CIJA":["2400101176","2110557822","2104514660"],"RGAA":["2400102289","2110557921","2008465044"],"ANLA":["1600069468","2110558070",""],"CIRT":["2400101165","2110557816","2104514664"],"IDLA":["2400101162","2110557816","2104514665"],"MLAH":["2400101364","2110557868","2008465176"],"CIMH":["2400101167","2310002484","2104514662"],"CIRA":["2400101165","2110557816","2104514664"],"CKRA":["2400101165","2110557816","2104514664"],"IDTH":["2400101121","2110557813","2104514670"],"TGAC":["2400101384","2110557874","2008465182"],"IKRA":["2400101087","2110557816","2104514664"],"LBCK":["2400101256","2110557827","2008465099"],"CIYC":["2400101160","2110557820","2104514663"],"IDBL":["2400101159","2110557820","2104514663"],"IDTA":["2400101199","2110557813","2104514668"],"ULTH":["2400101242","2110557832","2008465129"],"ANRW":["1600071570","2110558038",""],"CKTH":["2400101204","2310002485","2104514670"],"CITA":["2400101199","2110557813","2104514668"],"LBAC":["2400101361","2110557868","2008465176"],"ULMT":["2400101215","2110557823","2008465134"],"MLAK":["2400101320","2110557866","2008465171"],"CKTA":["2400101117","2110557813","2104514668"],"CKTS":["2400101190","2110557811","2104514667"],"ANPB":["1600071315","2110558039",""],"ANVB":["1600071310","2110558040",""],"ATJS":["2400101287","2110557856","2104514744"],"IKRT":["2400101091","2110557817","2104514676"],"NCCK":["1600067654","2110557612",""],"NCHA":["1600070333","2110557629",""],"NCKA":["1600070380","2110557616",""],"NCLA":["1600071389","2110557624",""],"NCRA":["2000076114","2110557629",""],"NCYW":["1600074194","2110557554",""],"NCSR":["2400100720","2110557529",""],"NCJA":["2400100818","2110557529",""],"NCJD":["2400100827","2110557532",""],"NCJS":["1600069468","2110558070",""],"NCPR":["1600072279","2110558067",""],"NCTJ":["2400100169","2110557661",""],"NCTC":["1600069590","2110557609",""],"NCTH":["1600074185","2110557607",""],"NCTM":["2400100203","2110557608",""],"NCTS":["2400100203","2110557609",""],"IKTH":["2400101121","2110557832","2104514670"],"NCMA":["2400100694","2110557626",""],"NCVW":["1600069591","2110557620",""],"ANPG":["1600072286","2110558039",""],"LBWH":["2400101273","2110557824","2008465125"],"ANJP":["1600067871","2110558042",""],"CDRA":["1600072347","2110557399",""],"TRBW":["1600067606","2110558334",""],"TRCK":["1600072288","2110558366",""],"TROW":["1600072434","2110558325",""],"TRKA":["1600067881","2110558373",""],"TRRA":["2000076114","2110558384",""],"CKCM":["2400101174","2110557821","2104514658"],"CKWH":["2400101192","2110557818","2104514666"],"CDTA":["1600068855","2110557397",""],"CDTH":["2400100858","2110557397",""],"TRTJ":["2400100169","2110558396",""],"TRTH":["2400100856","2110558395",""],"TRSK":["1600066672","2110558342",""],"TRTC":["2400100850","2110558352",""],"CDLA":["1600072347","2110557399",""],"CDRB":["1600072347","2110557394",""],"MLOM":["2400101188","2110557819","2104514673"],"CKOW":["2400101187","2110557819","2104514673"],"CDTC":["1600068855","2110557397",""],"LBVM":["2400101224","2409006497","2008465099"],"RGRN":["2400101164","2110557816","2104514664"],"ULVW":["2400101224","2409006497","2008465099"],"CKHK":["2400101399","2110557869","2008465175"],"CKRN":["2400101164","2110557816","2104514664"],"IKRN":["2400101086","2110557816","2104514664"],"MLBW":["2400101159","2110557820","2104514663"],"MLYC":["2400101124","2110557820","2104514663"],"IKAR":["2400101311","2306001393","2008465196"],"CDRT":["1600072347","2110557399",""],"CKVK":["2400101157","2409006496","2104514658"],"CKWC":["2400101347","2110557861","2008465168"],"CKAY":["2400101379","2110557867","2008465178"],"RGGW":["2400101313","2110557819","2008465203"],"MLRN":["2400101086","2110557816","2104514664"],"MLTV":["2400101198","2110557817","2104514675"],"CKAC":["2400101399","2110557869","2008465175"],"CIRN":["2400101164","2110557816","2104514664"],"RGBW":["2400101159","2110557820","2104514663"],"TGCK":["2400101256","2110557827","2008465099"],"LBTA":["2400101237","2110557832","2008465127"],"TRBL":["1600073193","2110558334",""],"TRRN":["1600073615","2110558386",""],"ULRN":["2400101210","2110557835","2008465123"],"IKJM":["2400101097","2110557822","2104514657"],"ULMS":["2400101213","2110557834","2008465121"],"CDVE":["1600067964","2110557394",""],"CKKA":["2400101158","2110557821","2104514661"],"IDMA":["2400101083","2310002484","2104514662"],"MLJD":["2400101104","2110557810","2104514660"],"RGJM":["2400101183","2110557810","2104514660"],"IKMH":["2400101089","2310002484","2104514662"],"TGKA":["2400101246","2110557827","2008465119"],"TRVP":["1600069518","2110558378",""],"TGJD":["2400101268","2110557829","2008465101"],"EDBL":["2400101159","2110557820","2104514663"],"EDMA":["2400101161","2310002484","2104514662"],"TGJP":["2400101267","2110557829","2008465101"],"BTAY":["2400101379","2110557867","2008465178"],"BTEU":["2400101287","2310002482","2104514744"],"BTJM":["2400101097","2110557822","2104514657"],"BTMH":["2400101089","2310002484","2104514662"],"BTTA":["2400101108","2110557814","2104514671"],"BTTC":["2400101113","2110557814","2104514671"],"BTTM":["2400101108","2110557814","2104514671"],"BTVW":["2400101100","2409006496","2104514658"],"ULUS":["2400101292","2306001260","2008465138"],"ULVJ":["2400101299","2310002481","2104514755"],"IKAC":["2400101361","2110557868","2008465176"],"ULSR":["2400101209","2110557835","2008465124"],"MLAM":["2400101375","2110557870","2104514686"],"IDJD":["2400101103","2110557810","2104514660"],"TRJW":["2400100834","2110558253",""],"TRJQ":["2400100813","2110558234",""],"TRTS":["2400100203","2110558357",""],"ANUM":["1600067647","2110558064",""],"ANUW":["1600069465","2110558036",""],"TRJC":["2400100822","2110558198",""],"TRJL":["2400100815","2110558228",""],"IDSN":["2400101174","2110557821","2104514658"],"RGJK":["2400101186","2110557822","2104514659"],"TRJP":["2400100824","2110558200",""],"CKJD":["2400101183","2110557810","2104514660"],"IDJP":["2400101103","2110557810","2104514660"],"LBVW":["2400101264","2409006497","2008465099"],"TRJD":["2400100827","2110558200",""],"CDJD":["2400100827","2110557393",""],"CKJM":["2400101177","2110557822","2104514657"],"IKJP":["2400101103","2110557810","2104514660"],"IKVW":["2400101100","2409006496","2104514658"],"IDJL":["2400101094","2110557810","2104514660"],"RGJD":["2400101184","2110557810","2104514660"],"CDVW":["1600069591","2110557391",""],"ANNS":["1600069471","2110558268",""],"CDAC":["2000076134","",""],"CDCK":["1600072347","2110557398",""],"CDMA":["1600072347","2110557399",""],"NCJM":["2400100853","2110557531",""],"TRJA":["2400100853","2110558199",""],"CIVW":["2400101100","2409006496","2104514658"],"RGVW":["2400101180","2110557810","2104514658"],"ULJP":["2400101227","2110557829","2008465101"],"MLJM":["2400101103","2110557822","2104514660"],"TRLA":["2400100794","2110558391",""],"LBJD":["2400101267","2110557829","2008465101"],"RGJC":["2400101181","2110557822","2104514659"]},"colors":["00 WHITE","01 LIGHT GREY","02 LIGHT MELANGE GREY","03 GREY","04 MIDDLE MELANGE GREY","05 MELANGE GREY","06 CHARCOAL","07 DARK GREY","08 DARK MELANGE GREY","09 BLACK","10 RED","11 PINK","12 LIGHT PINK","13 LIGHT CORAL","14 CORAL","15 INDIAN PINK","16 GREY PINK","17 BURGANDY","18 DARK RED","19 WINE","20 ORANGE","21 PINK ORANGE","22 LIGHT ORANGE","DARK PINK","25 DARK ORANGE","26 LIGHT BROWN","27 REDISH BROWN","28 BROWN","29 CHOCOLATE","30 YELLOW","31 LEMON","32 LIGHT YELLOW","33 LIGHT BEIGE","34 BEIGE","35 DARK BEIGE","36 CAMEL","37 MUSTARD","38 OCHAR","39 SEPIA","40 YELLOW GREEN","42 42 OATMEAL","43 LIGHT KHAKI","44 LIME GREEN","45 KHAKI","46 LIGHT OLIVE GREEN","47 OLIVE GREEN","48 DARK PLIVE GREEN","49 DARK KHAKI","50 GREEN","51 PALE GREEN","52 LIGHT GREEN","53 PALACE BLUE","54 MINT GREEN","55 Indigo","56 L Indigo","57 D INGIGO","58 HUNTER","59 DARK HUNTER","60 BLUE","61 PALE BLUE","62 LIGHT BLUE","63 INDIAN BLUE","64 AQUA BLUE","65 GREISH BLUE","66 DARK BLUE","67 INK BLUE","68 TURQUDISE BLUE","70 ROYAL","71 OFF WHITE","72 SNOW WHITE","L EMERALD","73 EMERALD","74 Purple","81 NAVY","82 D NAVY","PURPLE","84 LIGHT VIOLET","LIGHT LILAC","87 LAVERNDER","88 LILAC","90 BROWN","92 VIOLET","94 MAUVE","98 Mint","99 CREAM","SILVER","IVORY","Two_tone","GOLD","MIX"],"care":["짙은 색상과 밝은 색상의 경우 분리하여 세탁하십시오. (케어라벨참고)","형태 변형 방지를 위해 반드시 세탁망에 넣어 세탁해 주시고 탈수 후 바로 펴서 건조하여 주십시오. (케어라벨참조)","소재의 특성상 물이 빠질 수 있으니 반드시 단독세탁 하십시오. (세탁라벨참조)","보풀 발생 및 형태 변형 방지를 위해 중성세제(울삼푸)를 이용하여 가볍게 손세탁 해주십시오.(케어라벨참조)","물의 온도 30℃를 표준으로 하여 손세탁 하실 수 있습니다. (케어라벨참조)","데님 특성상 물이 빠질 수 있으니 반드시 단독세탁 하십시오. (세탁라벨참조)","세제를 포함한 물 속에 30분 이상 담가두지 마십시오. (케어라벨참조)","__","물세탁의 경우 중성세제(울샴푸)를 이용해 가볍게 손세탁 하십시오. (케어라벨참조)","가급적 드라이클리닝 하시고 물세탁의 경우 울샴푸(중성세제)를 이용해 가볍게 손세탁 하십시오. (케어라벨참조)","울샴푸를 이용해 뒤집어서 가볍게 손세탁 하십시오. (케어라벨참조)","소재의 특성상 드라이클리닝을 권장하며 물세탁의 경우 중성세제(울샴푸)를 이용해 단독으로 가볍게 손세탁 하십시오. (케어라벨참조)","본 제품은 반드시 세탁 전문점에서 드라이클리닝 하십시오. (케어라벨참고)","물의 온도 30℃를 표준으로 하여 세탁 하실 수 있습니다. (케어라벨참조)","물이 빠질 수 있으니 반드시 단독 세탁하십시오. (케어라벨참고)","물의 온도 30℃를 표준으로 하여 약하게 손세탁 하실 수 있습니다. (케어라벨참조)","물의 온도 40℃를 표준으로 하여 세탁 하실 수 있습니다. (케어라벨참조)","충전재 뭉침을 방지하기 위해 반드시 드라이 클리닝 하십시오. (케어라벨참고)","울샴푸(중성세제)를 이용해 가볍게 단독으로 손세탁 하십시오. (케어라벨참조)","물이 빠질 수 있으니 반드시 단독세탁 하십시오. (세탁라벨참조)","세탁 또는 물로 씻을 경우 가죽이 경화될 수 있습니다.  (케어라벨참고)","반드시 전문세탁점에서 단독으로 석유계 드라이클리닝 하시기 바랍니다. (케어라벨참고)","세탁시 섬유 유연제를 사용하지 마십시오. 기능 저하의 원인이 됩니다.(케어라벨참조)","물세탁의 경우 가볍게 손세탁 하십시오. (케어라벨참조)","반드시 전문 세탁점에서 단독으로 석유계 드라이클리닝 해 주십시오. (케어라벨참고)","오염 및 물에 젖었을 경우 마른수건이나 기타 부드러운 천으로 닦아내는 것을 권장합니다. (취급사항참조)","건조시킬 때에는 응달에서 말리십시오.(취급상 주의사항 참고)","소재의 특성상 물 빠짐이 발생할수 있으므로 반드시 단독세탁 하십시오. (세탁라벨참조)","밝은 색상의 경우 분리하여 세탁하십시오. (케어라벨참고)","소재의 특성상 세탁시 변형이 발생할 수 있으므로 가급적 드라이클리닝 하시고 물세탁의 경우 중성세제(울샴푸)를 이용해 가볍게 손세탁 하십시오. (케어라벨참조)","본 제품은 반드시 단독 손세탁 하십시오. (케어라벨참조)","반드시 단독으로 손세탁 하시기 바랍니다. (케어라벨참고)","본 제품은 반드시 드라이클리닝 하십시오. (케어라벨참고)","형태 보존을 위해 반드시 손세탁 해주식 세제를 포함한 물 속에 30분 이상 담가두지 마십시오. (케어라벨참조)","반드시 전문세탁점에서 단독으로 석유계 드라이클리닝 해 주십시오. (케어라벨참고)","물세탁의 경우 울샴푸 (중성세제)를 이용해 가볍게 손세탁 하십시오. (케어라벨참조)","반드시 모피 전문 드라이클리닝 업소에서 세탁 하십시오.(세탁라벨 참고)","울샴푸를 이용해 가볍게 단독으로 손세탁 하십시오. (케어라벨참조)","본 제품은 드라이클리닝 하십시오. (케어라벨참고)","본 제품은 반드시 단독 손 세탁 후 즉시 탈수해 주십시오. (케어라벨참고)","물의 온도 40℃~60℃를 표준으로 하여 세탁 하실 수 있습니다. (케어라벨참조)","제품의 특성상 세탁은 마른걸레를 사용하여 닦아 주십시오. (케어라벨참고)","소재 특성상 드라이클리닝을 권장하며 물 세탁을 하실 경우에는 중성세제(울샴푸)를 이용해 단독으로 가볍게 손세탁 하십시오. (케어라벨참조)","세탁시 변형이 발생할 수 있으므로 가급적 드라이클리닝 하시고 물세탁의 경우 울샴푸(중성세제)를 이용해 가볍게 손세탁 하십시오. (케어라벨참조)","반드시 손세탁 해주시고 세제를 포함한 물 속에 30분 이상 담가두지 마십시오. (케어라벨참조)","본 제품은 반드시 단독 기계세탁 후 즉시 탈수 해주십시오.(케어라벨참조)","소재의 특성상 드라이클리닝을 권장하며 물 세탁을 하실 경우에는 중성세제(울샴푸)를 이용해 단독으로 가볍게 손세탁 하십시오. (케어라벨참조)","가급적 세탁을 최소화 하시고 세탁이 필요시에는 반드시 가죽 의류 세탁 전문점을 이용해 주십시오.(케어라벨참조)","브러시나 물에 젖은 천으로 오염 부분을 깨끗이 제거 후 건조하십시오. 물세탁은 절대 불가능합니다.","1.다양한 소재의 혼합의 경우 다른 천을 이용하여 클리너 등으로 가볍게 닦아준 후 건조합시오. 2.장시간 수분에 노출되는 환경을 피하며 비눗물을 완전히 제거 후 건조하고 분리가 안되는 경우 비눗물을 완전히 제거 후 건조하십시오. (자동 건조기계를 통한 건조는 재질을 축소/악화 시키니 유의) 3.기름기 있는 곳에서의 착화는 신발의 신발의 형태를 변화시킬 수 있습니다. 4.극한 상황(경사지면 / 빙판길 / 빗길 / 물기 있는 곳)에서는 위험에 대비하여 각별한 주의가 요구됩니다. 5.용도 이외의 착화시 신체 부상 및 제품 수명의 단축이 올 수 있으므로 유의하시기 바랍니다.","1. 물의 온도 30℃를 표준으로 하여 약하게 세탁 또는 약한 손세탁 하실 수 있습니다. 2.염소 / 산소계 표백제로 표백하실 수 없습니다. 3.다림질을 하실 수 없습니다. 4.드라이클리닝을 하실 수 없습니다. 5. 세탁 후 건조할 때 기계건조를 하실 수 없습니다.","1.30도 이하의 찬물로 손세탁과 드라이크리닝이 가능합니다. 2.표백성 세제를 삼가해 주시고 물에 오랜시간(30분 이상) 담가 두지 마십시오. 3. 특성상 마찰등에 의해 올뜯김등 원단손상 현상이 발생할 수 있으니 취급시 주의하십시오. 4.다림질할 경우 반드시 저온에서 하십시오. 5.마찰에 의해 보푸라기가 발생될 수 있으므로 착용후 가볍게 손질하여 주십시오. 6.옷걸이를 사용하지 마시고 뉘어서 건조하십시오. 7.세탁 후 건조할 때 기계건조 하지 마십시오.","1. 반드시 신발 전문 드라이 크리닝 업체에 의뢰하십시오. 2. 세탁시 부주의로 인한 탈색 및 오염된 제품은 교환 및 환불 할 수 없으니 세탁시 주의 바랍니다. 3. 단독 세탁 하십시오.","본 제품은 단독 세탁 하십시오. (세탁라벨참고)","소재의 특성상 착용중 마찰이나 외력에 의해 울뜯김 /  보플등이 발생할 수 있으니 주의해 주십시오. (세탁라벨참조)","본 제품은 반드시 전문세탁점에서 단독으로 석유계 드라이클리닝 하시기 바랍니다. (케어라벨참고)","소재의 특성상 세탁시 물빠짐과 형태변형의 우려가 있으니 반드시 전문 세탁소에서 단독 물세탁하여 주십시오. (케어라벨 참조)","본 제품은 제품의 특성상 세탁시 염료가 빠져 타 제품에 이염될 수 있으니 꼭 단독 세탁하시기 바랍니다. (케어라벨참고)","가급적 세탁을 최소화 하시고 세탁이 필요 시에는 반드시 모피취급 전문점을 이용해 주십시오.(세탁라벨 참고)","물의 온도 30℃를 표준으로 하여 약하게 세탁 또는 약한 손세탁 하실 수 있습니다. (케어라벨참조)","물의 온도 30℃를 표준으로 하여 중성세제로 약하게 손세탁 하실 수 있습니다. (케어라벨참조)","중성세제(울샴푸)를 이용해 가볍게 두드리며 손세탁 하십시오. (케어라벨참조)","울샴푸(중성세제)를 이용해 가볍게 두드리며 손세탁 하십시오. (케어라벨참조)","물세탁시 비벼 빨지 마시고 손으로 가볍게 두드리거나 눌러서 세탁하십시오.(케어라벨참조)","물 세탁시 짙은 색상 및 밝은색상은 이염될 우려가 있으니 단독 부분 세탁하십시오. (케어라벨참고)","울 소재나 아크릴 특수 섬유의 경우에는 일반세탁시 원단의 변형이 있을 수 있으므로 반드시 드라이크리닝을 해주시기 바랍니다.(취급시 주의사항 참고)","물속에 30분 이상 잠가 두지 마시고 최대한 단기간 내에 세탁 하십시오. (케어라벨참고)","세탁은 반드시 뒤집어서 단독세탁하고 구매후 세탁하여 착용하시기 바랍니다. (케어라벨참조)","반드시 신발 전문 드라이 크리닝 업체에 의뢰하십시오. (케어라벨참고)","세탁시 부주의로 인한 탈색 및 오염은 교환될 수 없으니 세탁방법을 꼭 확인 하시기 바랍니다. (취급시 주의사항 참고)","세탁 시에는 반드시 브라에서 분리하여 세탁하십시오. (취급시 주의사항 참조)","짙은 색상의 경우 분리하여 단독 세탁하십시오. (케어라벨참고)","짙은색상 및 흰색은 이염될 우려가 있으니 분리하여 손세탁 하십시오. (케어라벨참조)","가죽(합성피혁)이 젖었을 때 햇빛 또는 물을 피하고 마른천으로 잘 닦아 통풍이 잘 되는 곳에서 건조하십시오.(취급상 주의사항 참고)","건조시킬 때에는 그늘에서 말리십시오.(취급상 주의사항 참고)","그늘에서 건조시키고 기름기를 피해 사용해 주십시오 /(취급사항참조)","형광 증백제가 들어있지않은 중성세제를 사용하시고 찬물 세탁해주세요.","면소재의 경우 일반세제로 세탁이 가능하지만 흰색의 경우는 이염 가능성이 있으므로 단독 세탁 해주시기 바랍니다.(취급시 주의사항 참고)","솜뭉침 방지를 위해 손세탁을 권장합니다. (케어라벨참고)","염색가공한 소재로 이염 및 물빠짐이 있을 수 있습니다. 우천시 사용을 삼가 주시고 / 물세탁을 피하십시오.(취급상 주의사항 참고)","중성세제(울샴푸) 사용을 권장하며 섬유유연제 사용이 불가합니다. (케어라벨참조)","젖었을 경우 마른 수건으로 즉시 가볍게 닦아주십시오.  (케어라벨참고)","소재의 특성상 드라이클리닝 을 권장하며 물 세탁을 할 경우 중성세제(울샴푸)를 이용해 단독으로 가볍게 손세탁 하십시오. (케어라벨참조)","오염시 마른수건이나 기타 부드러운 천으로 닦아주십시오. (취급사항참조)","오염된 부분은 가볍고 부드러운 브러쉬를 사용하여 털어 주십시오. (취급사항참조)","날카로운 물건 / 직사광선 / 화기의 노출에 주의하십시오. (취급시 주의사항 참고)","장시간 보관 및 착용할 경우 변색되거나 변형이 생길 수 있으니 각각 따로 보관하시거나 전용 관리용품을 이용하여 관리해 주시기 바랍니다. (취급시 주의사항 참조)"],"origins":["중국","방글라데시","대한민국","미얀마","인도","베트남","__","한국","스리랑카","캄보디아","스리링카","우즈베기스탄","인디아"]}</script>
+<script id="config">
+/* 진행 단계 · 작업유형 · 체크포인트 · 치수 항목. 바꾸면 화면 전체가 따라와요. */
+const STATUS = ['입고', '촬영', '보정', '상세제작', '등록완료', '메일전송', '보류'];
+const ACTIVE = ['입고', '촬영', '보정', '상세제작'];
+const DONE = ['등록완료', '메일전송'];
+const TYPES = ['신규', '컬러추가', '재등록', '메일전송', '이미지전송'];
+const CP = [['c1', '신축성', ['좋음', '약간', '없음']], ['c2', '두께감', ['두꺼움', '적당함', '얇음']], ['c3', '안감', ['전체안감', '부분안감', '안감없음']],
+  ['c4', '비침', ['많이비침', '약간비침', '비침없음']], ['c5', '핏감', ['슬림핏', '레귤러핏', '루즈핏']]];
+const SHOE = [['s1', '신축성', ['거의없음', '약간', '좋음']], ['s2', '피팅', ['슬림', '레귤러', '루즈']], ['s3', '쿠션', ['거의없음', '약간', '좋음']]];
+const MEAS = ['어깨넓이', '소매길이', '가슴둘레', '허리둘레', '밑위', '엉덩이둘레', '허벅지둘레', '밑단', '총장'];
+const SHOOT = [['add', '추가촬영'], ['thumb', '메인썸네일'], ['set', '세트연출'], ['neck', '목라벨제거'], ['care', '케어라벨'], ['ipadd', '입체추가촬영']];
+const SIZE_TAIL = ' (재는 위치에 따라 약간의 오차가 있을 수 있습니다.)';
+const DEFAULT_SETTINGS = {
+  price: { ip: 27000, base: 17000, add: 0, thumb: 0, set: 0, neck: 0, care: 0, ipadd: 0 },
+  fixed: { quality: '관련법 및 소비자분쟁 해결기준에 따름', as: '㈜이랜드리테일 1899-9500' },
+  brands: {}, care: [],
+};
+</script>
+
+<script>
+{
+  const REF = JSON.parse(document.getElementById('ref').textContent);
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const pad = n => String(n).padStart(2, '0');
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const thisMonth = () => today().slice(0, 7);
+  const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number); const t = new Date(y, m - 1 + n, 1); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; };
+  const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const dayDiff = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+  const md = s => s ? `${+s.slice(5, 7)}.${pad(+s.slice(8, 10))}` : '';
+  const won = n => Math.round(n || 0).toLocaleString('ko-KR');
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const mLabel = ym => `${+ym.slice(5)}월`;
+
+  /* ---------- 데이터 ---------- */
+  let products = new Map(), settings = structuredClone(DEFAULT_SETTINGS), mode = 'wait', dbx = null;
+  const LS = 'pl-v1';
+  const blank = () => ({ id: uid(), month: view.month, inDate: today(), due: '', webDate: '', status: '입고', type: '신규', urgent: false,
+    style: '', code: '', name: '', color: '', material: '', ip: false, shoot: {}, cp: {}, shoe: {}, heelYN: '', heel: '',
+    size: { base: '', m: {}, raw: '' }, origin: '', wash: '', mfg: '', ac: '', ad: '', ae: '', memo: '', fa: '', created: today(), updated: today() });
+  const norm = p => { const b = blank(); return { ...b, ...p, shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
+  const EXAMPLES = () => {
+    const m = thisMonth(), t = today(), add = n => { const d = parseD(t); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    return [
+      norm({ id: 'ex1', month: m, inDate: add(-3), due: add(3), status: '촬영', type: '신규', style: 'RGOW26W1C', name: '리본 플리츠 원피스 (예시)', color: '11 PINK / 94 IVORY',
+        material: '[겉감]폴리에스터100% [안감]폴리에스터100%', ip: true, shoot: { thumb: 1 }, origin: '중국', memo: '예시 제품이에요. 지워도 돼요.' }),
+      norm({ id: 'ex2', month: m, inDate: add(-9), due: add(-2), webDate: add(-2), status: '등록완료', type: '신규', style: 'CDTA26W05', code: '260825129156', name: '뉴테크 세미 와이드 팬츠 (예시)',
+        color: '09 BLACK / 28 BROWN / 33 LIGHT BEIGE', material: '[겉감]면76% 폴리에스터18% 폴리우레탄6%', cp: { c1: '좋음', c2: '적당함', c3: '안감없음', c4: '비침없음', c5: '레귤러핏' },
+        size: { base: 'S', m: { 허리둘레: '69', 밑위: '32', 엉덩이둘레: '96', 허벅지둘레: '57', 밑단: '26', 총장: '98.5' }, raw: '' }, origin: '베트남',
+        wash: '소재의 특성상 세탁시 변형이 발생할 수 있으므로 가급적 드라이클리닝 하시고 물세탁의 경우 중성세제(울샴푸)를 이용해 가볍게 손세탁 하십시오. (케어라벨참조)',
+        mfg: '2026-07', ac: '1600068855', ad: '2110557397', memo: '예시 제품이에요. 모든 칸을 채운 모습이에요.' })];
+  };
+  function loadLocal() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(LS) || 'null'); } catch {}
+    if (!d) d = { products: EXAMPLES(), settings: DEFAULT_SETTINGS };
+    products = new Map(d.products.map(p => [p.id, norm(p)]));
+    settings = { ...structuredClone(DEFAULT_SETTINGS), ...d.settings, price: { ...DEFAULT_SETTINGS.price, ...(d.settings?.price || {}) }, fixed: { ...DEFAULT_SETTINGS.fixed, ...(d.settings?.fixed || {}) } };
+  }
+  function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ products: [...products.values()], settings })); } catch {} }
+  async function putProduct(p) {
+    p.updated = today(); products.set(p.id, p);
+    if (mode === 'db') { try { await dbx.doc('products/' + p.id).set(JSON.parse(JSON.stringify(p))); } catch (e) { toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요.'); } }
+    else saveLocal();
+  }
+  async function dropProduct(id) {
+    products.delete(id);
+    if (mode === 'db') { try { await dbx.doc('products/' + id).delete(); } catch { toast('지우지 못했어요.'); } }
+    else saveLocal();
+  }
+  async function putSettings() {
+    if (mode === 'db') { try { await dbx.doc('meta/settings').set(JSON.parse(JSON.stringify(settings))); } catch { toast('기준정보를 저장하지 못했어요.'); } }
+    else saveLocal();
+  }
+  async function connect() {
+    const timer = new Promise(r => setTimeout(() => r(null), 10000));
+    const got = window.claude?.use ? await Promise.race([window.claude.use('db').catch(() => null), timer]) : null;
+    if (!got) { mode = 'local'; loadLocal(); render(); return; }
+    dbx = got; mode = 'db'; let first = true;
+    dbx.collection('products').onSnapshot(snap => {
+      if (first && snap.metadata?.fromCache && !snap.docs.length) return;
+      first = false;
+      products = new Map(snap.docs.map(d => { const p = norm(d.data()); return [p.id, p]; }));
+      render();
+    }, () => { toast('데이터를 불러오지 못했어요. 새로고침해 주세요.'); });
+    dbx.doc('meta/settings').onSnapshot(s => {
+      if (!s.exists) return;
+      const d = s.data();
+      settings = { ...structuredClone(DEFAULT_SETTINGS), ...d, price: { ...DEFAULT_SETTINGS.price, ...(d.price || {}) }, fixed: { ...DEFAULT_SETTINGS.fixed, ...(d.fixed || {}) } };
+      if (view.page === 'settings' || view.page === 'settle') render();
+    }, () => {});
+  }
+
+  /* ---------- 계산 ---------- */
+  const brandOf = p => { const c = (p.style || '').slice(0, 2).toUpperCase(); return p.brand || settings.brands[c] || REF.brands[c] || ''; };
+  const itemOf = p => REF.items[(p.style || '').slice(2, 4).toUpperCase()] || '';
+  const catSug = p => REF.cats[(p.style || '').slice(0, 4).toUpperCase()] || null;
+  const colorsOf = p => (p.color || '').split('/').map(s => s.trim()).filter(Boolean);
+  const colorKnown = c => REF.colors.some(x => x.toUpperCase() === c.toUpperCase()) || REF.colors.some(x => x.slice(3).toUpperCase() === c.toUpperCase());
+  const dupsOf = p => p.style ? [...products.values()].filter(x => x.id !== p.id && x.style && x.style.toUpperCase() === p.style.toUpperCase()) : [];
+  const fee = p => { const P = settings.price; return (p.style ? (p.ip ? P.ip : P.base) : 0) + SHOOT.reduce((a, [k]) => a + (+p.shoot[k] || 0) * (+P[k] || 0), 0); };
+  function sizeText(p) {
+    const s = p.size || {};
+    if ((s.raw || '').trim()) return s.raw.trim();
+    const parts = MEAS.filter(k => String(s.m?.[k] ?? '').trim()).map(k => k + String(s.m[k]).trim());
+    if (!s.base && !parts.length) return '';
+    return `[${s.base || ''}사이즈 기준/단위:cm]${parts.join(' ')}${SIZE_TAIL}`;
+  }
+  function dueState(p) {
+    if (!p.due || DONE.includes(p.status) || p.status === '보류') return '';
+    const d = dayDiff(today(), p.due);
+    return d < 0 ? 'late' : d <= 3 ? 'soon' : '';
+  }
+  const dueLabel = p => { if (!p.due) return ''; const d = dayDiff(today(), p.due), st = dueState(p); return `${md(p.due)}${st === 'late' ? ` · ${-d}일 지남` : st === 'soon' ? (d === 0 ? ' · 오늘' : ` · D-${d}`) : ''}`; };
+  const all = () => [...products.values()];
+  const inMonth = m => all().filter(p => p.month === m);
+  const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (b.urgent - a.urgent);
+
+  /* ---------- 상태 ---------- */
+  const view = { page: 'home', month: thisMonth(), year: +thisMonth().slice(0, 4), lstatus: 'all', lbrand: '', q: '', sel: new Set(), more: 150, exportKey: '' };
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ month: view.month, year: view.year, lstatus: view.lstatus, lbrand: view.lbrand, q: view.q, edit: edit ? { draft: edit.draft, isNew: edit.isNew } : null }));
+
+  /* ---------- 화면: 작업 현황 ---------- */
+  function monthStep() {
+    return `<div class="mstep"><button class="btn" data-act="mprev" aria-label="이전 달">‹</button><b>${view.month.slice(0, 4)}.${view.month.slice(5)}</b><button class="btn" data-act="mnext" aria-label="다음 달">›</button></div>`;
+  }
+  function card(p) {
+    const st = dueState(p), nx = ACTIVE[ACTIVE.indexOf(p.status) + 1] || '등록완료';
+    return `<div class="card ${st}" data-open="${esc(p.id)}" tabindex="0" role="button">
+      <div class="top"><span class="st">${esc(p.style || '스타일넘버 없음')}</span>${p.urgent ? '<span class="tag urg">급건</span>' : ''}</div>
+      <b>${esc(p.name || '(상품명 없음)')}</b>
+      <div class="meta"><span>${esc(brandOf(p))}${p.due ? ` · <span class="due ${st}">${esc(dueLabel(p))}</span>` : ''}</span>
+      <button class="next" data-next="${esc(p.id)}" title="${esc(nx)}(으)로">${esc(nx)} →</button></div></div>`;
+  }
+  function renderHome() {
+    const ms = inMonth(view.month), act = all().filter(p => ACTIVE.includes(p.status)).sort(byDue);
+    const late = act.filter(p => dueState(p) === 'late'), soon = act.filter(p => dueState(p) === 'soon');
+    const colors = ms.reduce((a, p) => a + colorsOf(p).length, 0), feeSum = ms.reduce((a, p) => a + fee(p), 0);
+    const doneM = ms.filter(p => DONE.includes(p.status));
+    const empty = !products.size;
+    const y = view.month.slice(0, 4), months = [...Array(12)].map((_, i) => `${y}-${pad(i + 1)}`);
+    const cnt = months.map(m => { const l = inMonth(m); return { m, d: l.filter(p => DONE.includes(p.status)).length, a: l.filter(p => !DONE.includes(p.status)).length }; });
+    const max = Math.max(1, ...cnt.map(c => c.a + c.d));
+    $('#main').innerHTML = `
+      <div class="row"><h1>작업 현황</h1><span class="spacer"></span>${monthStep()}<button class="btn primary" data-act="new">+ 제품 추가</button></div>
+      <div class="kpis">
+        <div class="kpi"><span>${mLabel(view.month)} 제품</span><b>${ms.length}</b><small>컬러 ${colors}개</small></div>
+        <div class="kpi"><span>${mLabel(view.month)} 완료</span><b>${doneM.length}</b><small>등록완료 · 메일전송</small></div>
+        <div class="kpi"><span>마감 3일 안</span><b>${soon.length}</b><small>진행 중인 제품 전체</small></div>
+        <div class="kpi"><span>마감 지남</span><b class="${late.length ? 'bad' : ''}">${late.length}</b><small>${late.length ? '아래 보드에 빨간 줄' : '없어요'}</small></div>
+        <div class="kpi"><span>${mLabel(view.month)} 촬영비</span><b>${won(feeSum / 10000)}<small>만원</small></b><small>기준정보 단가 기준</small></div>
+      </div>
+      ${empty ? `<div class="empty"><b>아직 제품이 없어요.</b>제품을 추가하거나 예전 엑셀에서 붙여 넣어 시작하세요.
+        <div class="row"><button class="btn primary" data-act="new">+ 제품 추가</button><button class="btn" data-act="paste">엑셀에서 붙여넣기</button><button class="btn" data-act="demo">예시 데이터 30건 보기</button></div></div>` : `
+      <div class="row"><h2>진행 중</h2><span class="note" style="margin:0">모든 달 · 마감 빠른 순 · 카드를 누르면 편집, 버튼은 다음 단계로</span></div>
+      <div class="board">
+        ${ACTIVE.map(s => { const l = act.filter(p => p.status === s); return `<div class="col c-${s}"><div class="col-h"><b>${s}</b><span>${l.length}</span></div>
+          <div class="cards">${l.slice(0, 12).map(card).join('')}</div>${l.length > 12 ? `<a class="more" href="#list" data-golist="${s}">${l.length - 12}개 더 보기 →</a>` : ''}</div>`; }).join('')}
+        <div class="col c-done"><div class="col-h"><b>${mLabel(view.month)} 완료</b><span>${doneM.length}</span></div>
+          <div class="done-list">${doneM.sort((a, b) => (b.webDate || '').localeCompare(a.webDate || '')).slice(0, 8).map(p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><b style="font-weight:400">${esc(p.name || p.style)}</b><span class="num">${md(p.webDate)}</span></div>`).join('') || '<div><span>아직 없어요</span></div>'}</div></div>
+      </div>`}
+      <section class="sec">
+        <div class="row"><h2>${y}년 월별 제품 수</h2><span class="spacer"></span><span class="legend"><span><i style="background:var(--fg);opacity:.8"></i>완료</span><span><i style="background:var(--accent)"></i>진행 중 · 보류</span></span></div>
+        <div class="bars">${cnt.map(c => `<button class="bar${c.m === view.month ? ' on' : ''}" data-month="${c.m}" aria-label="${mLabel(c.m)} ${c.a + c.d}개">
+          <span class="v">${c.a + c.d || ''}</span><span class="c"><i class="a" style="height:${c.a / max * 100}%"></i><i class="d" style="height:${c.d / max * 100}%"></i></span><span class="m">${mLabel(c.m)}</span></button>`).join('')}</div>
+        <p class="note">막대를 누르면 그 달로 바뀌어요.</p>
+      </section>`;
+  }
+
+  /* ---------- 화면: 제품 리스트 ---------- */
+  function filtered() {
+    const term = view.q.trim().toUpperCase();
+    return all().filter(p => (view.month === 'all' || p.month === view.month)
+      && (view.lstatus === 'all' || (view.lstatus === 'act' ? ACTIVE.includes(p.status) : p.status === view.lstatus))
+      && (!view.lbrand || brandOf(p) === view.lbrand)
+      && (!term || [p.style, p.name, p.code, p.color, brandOf(p), p.memo].join(' ').toUpperCase().includes(term)))
+      .sort((a, b) => (DONE.includes(a.status) - DONE.includes(b.status)) || byDue(a, b) || (a.style || '').localeCompare(b.style || ''));
+  }
+  function renderList() {
+    const y = view.year, months = [...Array(12)].map((_, i) => `${y}-${pad(i + 1)}`);
+    const base = all().filter(p => view.month === 'all' || p.month === view.month);
+    const rows = filtered(), shown = rows.slice(0, view.more);
+    const brands = [...new Set(base.map(brandOf).filter(Boolean))].sort();
+    const sc = s => base.filter(p => s === 'act' ? ACTIVE.includes(p.status) : p.status === s).length;
+    const selN = [...view.sel].filter(id => products.has(id)).length;
+    $('#main').innerHTML = `
+      <div class="row"><h1>제품 리스트</h1><span class="spacer"></span>
+        <button class="btn" data-act="paste">엑셀에서 붙여넣기</button><button class="btn primary" data-act="new">+ 제품 추가</button></div>
+      <div class="mchips" role="group" aria-label="작업월">
+        <span class="mstep"><button class="btn sm" data-act="yprev" aria-label="이전 해">‹</button><b style="min-width:58px;font-size:15px">${y}</b><button class="btn sm" data-act="ynext" aria-label="다음 해">›</button></span>
+        ${months.map(m => { const n = inMonth(m).length; return `<button class="fchip" data-month="${m}" aria-pressed="${view.month === m}">${mLabel(m)} <small>${n || ''}</small></button>`; }).join('')}
+        <button class="fchip" data-month="all" aria-pressed="${view.month === 'all'}">전체 <small>${products.size}</small></button>
+      </div>
+      <div class="filters">
+        ${[['all', '모든 상태', base.length], ['act', '진행 중', sc('act')], ...STATUS.map(s => [s, s, sc(s)])].map(([k, t, n]) => `<button class="fchip" data-lstatus="${k}" aria-pressed="${view.lstatus === k}">${t} <small>${n}</small></button>`).join('')}
+      </div>
+      <div class="filters">
+        <select id="lbrand" aria-label="브랜드"><option value="">모든 브랜드</option>${brands.map(b => `<option${b === view.lbrand ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>
+        <input type="search" id="lq" placeholder="스타일넘버 · 상품명 · 컬러 찾기" value="${esc(view.q)}" aria-label="찾기">
+        <span class="note" style="margin:0">${rows.length}개</span>
+      </div>
+      ${selN ? `<div class="bulk"><b style="font-weight:500">${selN}개 선택</b><span>상태를</span><select id="bulkst">${STATUS.map(s => `<option>${s}</option>`).join('')}</select>
+        <button class="btn sm primary" data-act="bulkst">바꾸기</button><button class="btn sm danger" data-act="bulkdel">지우기</button><button class="link" data-act="bulkclear">선택 해제</button></div>` : ''}
+      ${rows.length ? `<div class="scroll"><table class="list" id="plist"><thead><tr><th class="cb"><input type="checkbox" data-act="selall" aria-label="모두 선택" ${selN && selN === rows.length ? 'checked' : ''}></th>
+        <th>상태</th><th>등록마감</th><th>스타일넘버 · 브랜드</th><th>상품명</th><th class="hide-m">컬러</th><th class="hide-m">촬영</th><th class="hide-m">웹완성</th></tr></thead><tbody>
+        ${shown.map(p => { const d = dupsOf(p).length, st = dueState(p); return `<tr data-open="${esc(p.id)}" class="${view.sel.has(p.id) ? 'sel' : ''}">
+          <td class="cb"><input type="checkbox" data-sel="${esc(p.id)}" ${view.sel.has(p.id) ? 'checked' : ''} aria-label="선택"></td>
+          <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}</td>
+          <td><span class="due ${st}">${esc(dueLabel(p))}</span></td>
+          <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
+          <td class="nm">${esc(p.name)}<span>${esc(p.type !== '신규' ? p.type : '')}${p.type !== '신규' && itemOf(p) ? ' · ' : ''}${esc(itemOf(p))}</span></td>
+          <td class="hide-m">${esc(colorsOf(p).map(c => c.replace(/^\d{2}\s+/, '')).join(', '))}</td>
+          <td class="hide-m">${p.ip ? '입체' : '일반'}${SHOOT.filter(([k]) => +p.shoot[k]).map(([k, n]) => ` · ${n} ${p.shoot[k]}`).join('')}</td>
+          <td class="hide-m num">${md(p.webDate)}</td></tr>`; }).join('')}
+        </tbody></table></div>${rows.length > view.more ? `<button class="more" data-act="more">더 보기 (${rows.length - view.more}개 더)</button>` : ''}`
+      : `<div class="empty" style="margin-top:14px"><b>${products.size ? '조건에 맞는 제품이 없어요.' : '아직 제품이 없어요.'}</b>${products.size ? '월이나 상태를 바꿔 보세요.' : ''}
+        <div class="row"><button class="btn primary" data-act="new">+ 제품 추가</button>${products.size ? '' : '<button class="btn" data-act="demo">예시 데이터 30건 보기</button>'}</div></div>`}`;
+    const q = $('#lq'); q.oninput = () => { view.q = q.value; const pos = q.selectionStart; renderList(); const n = $('#lq'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#lbrand').onchange = e => { view.lbrand = e.target.value; render(); };
+  }
+
+  /* ---------- 화면: 정산 ---------- */
+  function renderSettle() {
+    const y = view.year, months = [...Array(12)].map((_, i) => `${y}-${pad(i + 1)}`), P = settings.price;
+    const agg = l => ({ n: l.length, c: l.reduce((a, p) => a + colorsOf(p).length, 0), ip: l.filter(p => p.ip).length,
+      ...Object.fromEntries(SHOOT.map(([k]) => [k, l.reduce((a, p) => a + (+p.shoot[k] || 0), 0)])), fee: l.reduce((a, p) => a + fee(p), 0) });
+    const rows = months.map(m => ({ m, ...agg(inMonth(m)) })), tot = agg(all().filter(p => p.month.startsWith(String(y))));
+    const max = Math.max(1, ...rows.map(r => r.fee));
+    const mm = view.month === 'all' ? thisMonth() : view.month;
+    const brands = [...new Set(inMonth(mm).map(brandOf))].sort().map(b => ({ b, ...agg(inMonth(mm).filter(p => brandOf(p) === b)) }));
+    const head = `<tr><th></th><th>제품</th><th>컬러</th><th>입체컷</th><th>일반컷</th>${SHOOT.map(([, n]) => `<th>${n}</th>`).join('')}<th>촬영비(원)</th></tr>`;
+    const line = (lab, r, cls = '') => `<tr class="${cls}${r.n ? '' : ' zero'}"><td>${lab}</td><td>${r.n}</td><td>${r.c}</td><td>${r.ip}</td><td>${r.n - r.ip}</td>${SHOOT.map(([k]) => `<td>${r[k] || ''}</td>`).join('')}<td class="big">${won(r.fee)}</td></tr>`;
+    const unpriced = SHOOT.filter(([k]) => !+P[k]).map(([, n]) => n);
+    $('#main').innerHTML = `
+      <div class="row"><h1>${y}년 정산</h1><span class="spacer"></span>
+        <span class="mstep"><button class="btn" data-act="yprev" aria-label="이전 해">‹</button><b>${y}</b><button class="btn" data-act="ynext" aria-label="다음 해">›</button></span></div>
+      <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="kpi"><span>올해 촬영비</span><b>${won(tot.fee / 10000)}<small>만원</small></b><small>부가세 별도</small></div>
+        <div class="kpi"><span>제품</span><b>${tot.n}</b><small>컬러 ${tot.c}개</small></div>
+        <div class="kpi"><span>입체컷</span><b>${tot.ip}</b><small>${won(P.ip)}원 / 일반 ${won(P.base)}원</small></div>
+        <div class="kpi"><span>추가 항목</span><b>${SHOOT.reduce((a, [k]) => a + tot[k], 0)}</b><small>${unpriced.length ? '단가 없는 항목은 개수만' : '모두 단가 반영'}</small></div>
+      </div>
+      <div class="bars" style="height:150px">${rows.map(r => `<button class="bar${r.m === mm ? ' on' : ''}" data-month="${r.m}" aria-label="${mLabel(r.m)} ${won(r.fee)}원"><span class="v">${r.fee ? won(r.fee / 10000) : ''}</span><span class="c"><i class="a" style="height:${r.fee / max * 100}%"></i></span><span class="m">${mLabel(r.m)}</span></button>`).join('')}</div>
+      <p class="note">막대 위 숫자는 만원이에요. ${unpriced.length ? `${esc(unpriced.join(', '))}은 단가가 비어 있어 금액에 안 들어가요. <a href="#settings">기준정보에서 단가 넣기</a>` : ''}</p>
+      <div class="scroll"><table class="tbl">${head}${rows.map(r => line(mLabel(r.m), r)).join('')}${line('합계', tot, 'tot')}</table></div>
+      <section class="sec"><h2>${mLabel(mm)} 브랜드별</h2>
+        ${brands.length ? `<div class="scroll"><table class="tbl">${head.replace('<th></th>', '<th>브랜드</th>')}${brands.map(r => line(esc(r.b || '(브랜드 없음)'), r)).join('')}</table></div>` : '<p class="note">이 달에는 제품이 없어요.</p>'}
+      </section>`;
+  }
+
+  /* ---------- 화면: 등록용 표 ---------- */
+  const EXPORT_HEAD = ['웹 완성 날짜', '입고날짜', '순번', '비고', '브랜드', '스타일넘버', '상품명', '상품코드', '제품소재', '색상', 'SET / 묶음 아더값추가촬영계산', '★아동케어라벨★',
+    '신축성', '두께감', '안감', '비침', '핏감', '신축성(신발)', '피팅', '쿠션', '치수', '원산지', '세탁방법/취급시 주의사항 (케어라벨참조)', '제조년월', '품질 보증기준', 'A/S 책임자와 전화번호',
+    '신발일경우(굽높이 여부)', '신발일경우(굽높이 - Cm)', '표준상품군', '전시카테고리1', '전시카테고리2'];
+  const kdate = s => s ? `${s.slice(5, 7)}월 ${s.slice(8, 10)}일` : '';
+  const shotText = p => [p.ip ? '☆입체컷☆' : '', ...[['add', '★추가촬영-'], ['thumb', '★메인썸네일-'], ['set', '★세트연출-'], ['neck', '☆★목라벨제거-'], ['care', '☆★케어라벨(앞/뒤)-'], ['ipadd', '★☆입체추가촬영-']]
+    .map(([k, l]) => +p.shoot[k] ? l + p.shoot[k] : '')].filter(Boolean).join(' / ');
+  const cpNum = (list, k, v) => { const i = list.find(x => x[0] === k)[2].indexOf(v); return i >= 0 ? String(i + 1) : (v || ''); };
+  function exportRow(p, i) {
+    return [kdate(p.webDate), kdate(p.inDate), String(i + 1), p.memo, brandOf(p), p.style, p.name, p.code, p.material, p.color, shotText(p), '',
+      ...CP.map(([k]) => cpNum(CP, k, p.cp[k])), ...SHOE.map(([k]) => cpNum(SHOE, k, p.shoe[k])), sizeText(p), p.origin, p.wash, p.mfg,
+      settings.fixed.quality, settings.fixed.as, p.heelYN, p.heel, p.ac, p.ad, p.ae];
+  }
+  function exportList() {
+    const k = view.exportKey || (view.month === 'all' ? thisMonth() : view.month);
+    const l = k.length === 7 ? inMonth(k) : all().filter(p => p.webDate === k);
+    return { k, l: l.sort((a, b) => (a.webDate || '').localeCompare(b.webDate || '') || (a.style || '').localeCompare(b.style || '')) };
+  }
+  function renderExport() {
+    const { k, l } = exportList(), rows = l.map(exportRow);
+    const webDates = [...new Set(inMonth(k.slice(0, 7)).map(p => p.webDate).filter(Boolean))].sort();
+    $('#main').innerHTML = `
+      <div class="row"><h1>등록용 표</h1></div>
+      <p class="note" style="font-size:14px">예전 엑셀과 같은 열 순서로 만들어요. 복사해서 엑셀이나 구글 시트의 A열에 붙여 넣으면 돼요. 체크포인트는 1 · 2 · 3 숫자로 바뀌어요.</p>
+      <div class="filters" style="margin-top:16px">
+        <label class="f" style="width:auto">작업월<input type="month" id="exm" value="${esc(k.slice(0, 7))}"></label>
+        <label class="f" style="width:auto">웹완성일만<select id="exd"><option value="">그 달 전체</option>${webDates.map(d => `<option value="${d}"${d === k ? ' selected' : ''}>${md(d)}</option>`).join('')}</select></label>
+        <span class="spacer"></span>
+        <button class="btn primary" data-act="copytsv" ${rows.length ? '' : 'disabled'}>제목 줄과 함께 복사 (${rows.length}개)</button>
+        <button class="btn" data-act="copytsv2" ${rows.length ? '' : 'disabled'}>내용만 복사</button>
+      </div>
+      ${rows.length ? `<div class="scroll"><table class="tbl raw"><tr>${EXPORT_HEAD.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+        ${rows.slice(0, 60).map(r => `<tr>${r.map(c => `<td title="${esc(c)}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+        ${rows.length > 60 ? `<p class="note">미리보기는 60줄까지예요. 복사는 ${rows.length}줄 모두 돼요.</p>` : ''}` : '<div class="empty" style="margin-top:14px"><b>이 조건에 맞는 제품이 없어요.</b></div>'}`;
+    $('#exm').onchange = e => { view.exportKey = e.target.value; render(); };
+    $('#exd').onchange = e => { view.exportKey = e.target.value || $('#exm').value; render(); };
+  }
+  const tsv = rows => rows.map(r => r.map(c => { const s = String(c ?? '').replace(/\r?\n/g, ' '); return /[\t"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join('\t')).join('\n');
+  async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch { openText('복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.', t); } }
+
+  /* ---------- 화면: 기준정보 · 데이터 ---------- */
+  function renderSettings() {
+    const P = settings.price, demoN = all().filter(p => p.demo).length, exN = all().filter(p => /^ex\d$/.test(p.id)).length;
+    const brandRows = Object.entries({ ...REF.brands, ...settings.brands }).sort((a, b) => a[0].localeCompare(b[0]));
+    $('#main').innerHTML = `
+      <div class="row"><h1>기준정보 · 데이터</h1></div>
+      <div class="cols2" style="margin-top:20px">
+        <section><h2>촬영 단가 (원)</h2>
+          <div class="kv">
+            <label>입체컷 (스타일당)<input inputmode="numeric" data-price="ip" value="${P.ip}"></label>
+            <label>일반컷 (스타일당)<input inputmode="numeric" data-price="base" value="${P.base}"></label>
+            ${SHOOT.map(([k, n]) => `<label>${n} (1회)<input inputmode="numeric" data-price="${k}" value="${P[k] || ''}" placeholder="확인 필요"></label>`).join('')}
+          </div>
+          <p class="note">예전 메모의 "입체 27,000원 / 아더 17,000원"을 기본값으로 넣었어요. 일반컷 단가가 맞는지 확인해 주세요.</p>
+          <h2 style="margin-top:26px">고정 문구 (등록용 표에 붙음)</h2>
+          <div class="kv"><label class="wide">품질 보증기준<input data-fixed="quality" value="${esc(settings.fixed.quality)}"></label>
+            <label class="wide">A/S 책임자 · 전화<input data-fixed="as" value="${esc(settings.fixed.as)}"></label></div>
+        </section>
+        <section><h2>데이터</h2>
+          <div class="store">${mode === 'db' ? '<b>공유 저장소에 저장 중</b> · 같은 링크로 여는 모든 기기에서 같은 내용이 보여요.' : '<b>이 브라우저에만 저장 중</b> · 공유 저장소에 연결되지 않았어요. 아래 백업을 자주 해 주세요.'}
+            <br>제품 ${products.size}개${demoN ? ` · 그중 예시 ${demoN}개` : ''}</div>
+          <div class="row" style="margin-top:12px">
+            ${demoN ? `<button class="btn danger" data-act="undemo">예시 ${demoN}개 지우기</button>` : '<button class="btn" data-act="demo">예시 데이터 30건 넣기</button>'}
+            ${exN ? `<button class="btn" data-act="unex">처음 예시 ${exN}개 지우기</button>` : ''}
+            <button class="btn" data-act="paste">엑셀에서 붙여넣기</button>
+          </div>
+          <div class="row" style="margin-top:8px"><button class="btn" data-act="backup">백업 복사</button><button class="btn" data-act="restore">백업 붙여넣어 복원</button></div>
+          <p class="note">예시 데이터는 '예시' 표시가 붙고, 버튼 하나로 한꺼번에 지워져요.</p>
+          <h2 style="margin-top:26px">FA 연동</h2>
+          <p class="note" style="font-size:14px">FA가 스타일넘버로 이 목록의 상품명 · 컬러 · 소재 · 치수를 가져가게 연결할 예정이에요. 지금은 제품 편집 창의 'FA 상태' 칸만 있어요.</p>
+        </section>
+      </div>
+      <section class="sec"><h2>참고 표</h2><p class="note">스타일넘버 앞 2자리 = 브랜드, 3~4번째 자리 = 아이템, 앞 4자리 = 카테고리 추천이에요. 평소에는 열 일이 없어요.</p>
+        <details class="ref"><summary>브랜드 코드 <small>${brandRows.length}개 · 새 브랜드 등록 · 이름 바꾸기</small></summary>
+          <div class="addrow"><input id="nbcode" placeholder="코드 (예: AB)" maxlength="3"><input id="nbname" placeholder="브랜드 이름"><button class="btn sm" data-act="addbrand">추가 · 바꾸기</button></div>
+          <div class="reflist" style="margin-top:10px">${brandRows.map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}${settings.brands[c] ? ' <button class="link" data-delbrand="' + esc(c) + '" style="padding:0;font-size:12px">되돌리기</button>' : ''}</div>`).join('')}</div></details>
+        <details class="ref"><summary>아이템 코드 <small>${Object.keys(REF.items).length}개</small></summary>
+          <div class="reflist">${Object.entries(REF.items).map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}</div>`).join('')}</div></details>
+        <details class="ref"><summary>컬러차트 <small>${REF.colors.length}색</small></summary>
+          <div class="reflist">${REF.colors.map(c => `<div>${esc(c)}</div>`).join('')}</div></details>
+        <details class="ref"><summary>세탁방법 문구 <small>${REF.care.length + settings.care.length}개 · 편집 창에서 고를 수 있어요</small></summary>
+          <div class="addrow"><input id="ncare" placeholder="새 문구"><button class="btn sm" data-act="addcare">추가</button></div>
+          <div class="reflist wide" style="margin-top:10px">${[...settings.care, ...REF.care].map(c => `<div>${esc(c)}</div>`).join('')}</div></details>
+      </section>`;
+    document.querySelectorAll('[data-price]').forEach(i => i.onchange = () => { settings.price[i.dataset.price] = +String(i.value).replace(/[^\d]/g, '') || 0; putSettings(); toast('단가를 바꿨어요.'); });
+    document.querySelectorAll('[data-fixed]').forEach(i => i.onchange = () => { settings.fixed[i.dataset.fixed] = i.value; putSettings(); toast('문구를 바꿨어요.'); });
+  }
+
+  /* ---------- 편집 창 ---------- */
+  let edit = null;
+  function openEdit(p, isNew) {
+    const hist = p._hist || null; delete p._hist;
+    edit = { draft: norm(structuredClone(p)), isNew, armed: false, hist };
+    $('#panel').className = 'panel';
+    drawEdit(); $('#dlg').hidden = false; document.body.classList.add('dlg-open'); setTimeout(() => { const el = $(isNew ? '#e-style' : '#e-name'); if (!el) return; el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} }, 30);
+  }
+  const segRow = (grp, k, label, opts, val) => `<div class="cprow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(o => `<button type="button" data-seg="${grp}.${k}" data-v="${esc(o)}" aria-pressed="${val === o}">${esc(o)}</button>`).join('')}</div></div>`;
+  function autoLine(d) {
+    const dups = dupsOf(d), cs = catSug(d);
+    return `<span>브랜드 <b>${esc(brandOf(d) || '—')}</b></span><span>아이템 <b>${esc(itemOf(d) || '—')}</b></span>
+      <span>컬러 <b>${colorsOf(d).length}</b></span><span>촬영비 <b class="num">${won(fee(d))}원</b></span>
+      ${edit?.hist ? `<span style="color:var(--accent)">${histNote(edit.hist)}</span>` : ''}
+      ${dups.length ? `<span class="warn">같은 스타일넘버가 ${dups.map(x => mLabel(x.month)).join(', ')}에 있어요</span>` : ''}`;
+  }
+  function drawEdit() {
+    const d = edit.draft, cs = catSug(d), dlId = 'dl-' + uid();
+    $('#panel').innerHTML = `
+      <div class="ph"><div class="ttl"><h2>${edit.isNew ? '제품 추가' : esc(d.name || d.style || '제품')}</h2>${d.demo ? '<span class="tag demo">예시</span>' : ''}<span class="spacer"></span><button class="link" data-act="close" aria-label="닫기">닫기 ✕</button></div>
+        <div class="auto" id="e-auto">${autoLine(d)}</div></div>
+      <form class="pb" id="eform" autocomplete="off">
+        <div class="grp"><h3>진행</h3>
+          <div class="g g4">
+            <label class="f">작업월<input type="month" id="e-month" data-f="month" value="${esc(d.month)}"></label>
+            <label class="f">입고일<input type="date" id="e-inDate" data-f="inDate" value="${esc(d.inDate)}"></label>
+            <label class="f">등록마감<input type="date" id="e-due" data-f="due" value="${esc(d.due)}"></label>
+            <label class="f">웹완성일<input type="date" id="e-webDate" data-f="webDate" value="${esc(d.webDate)}"></label>
+          </div>
+          <div class="cprow"><span>상태</span><div class="seg">${STATUS.map(s => `<button type="button" data-seg="status" data-v="${s}" aria-pressed="${d.status === s}">${s}</button>`).join('')}</div></div>
+          <div class="cprow"><span>작업유형</span><div class="seg">${TYPES.map(s => `<button type="button" data-seg="type" data-v="${s}" aria-pressed="${d.type === s}">${s}</button>`).join('')}</div></div>
+          <label class="ck" style="margin:4px 0 8px 74px"><input type="checkbox" id="e-urgent" data-f="urgent" ${d.urgent ? 'checked' : ''}>급건</label>
+        </div>
+        <div class="grp"><h3>기본 <small>브랜드를 고르면 스타일넘버 앞 2자리가 채워지고, 스타일넘버를 치면 브랜드가 따라와요</small></h3>
+          <div class="g g3">
+            <label class="f">브랜드<select id="e-brandsel">${brandOptions(d)}</select></label>
+            <label class="f">스타일넘버<input id="e-style" data-f="style" value="${esc(d.style)}" placeholder="예: CDTM26A01" style="text-transform:uppercase"></label>
+            <label class="f">상품코드<input id="e-code" data-f="code" value="${esc(d.code)}" inputmode="numeric" placeholder="12자리"></label>
+          </div>
+          <div class="newbrand" id="e-newbrand" hidden>
+            <label class="f">새 브랜드 코드 <small>스타일넘버 앞 2자리</small><input id="e-nbcode" maxlength="3" placeholder="예: AB" style="text-transform:uppercase"></label>
+            <label class="f">브랜드 이름<input id="e-nbname" placeholder="예: KDR_새브랜드"></label>
+            <button type="button" class="btn primary" data-act="regbrand">등록</button><button type="button" class="btn" data-act="cancelbrand">취소</button>
+          </div>
+          <div class="g"><label class="f">상품명<input id="e-name" data-f="name" value="${esc(d.name)}"></label></div>
+        </div>
+        <div class="grp"><h3>컬러 · 소재 <small>컬러는 번호와 이름, 여러 개는 / 로 구분</small></h3>
+          <div class="g g2">
+            <label class="f">컬러<input id="e-color" data-f="color" value="${esc(d.color)}" placeholder="09 BLACK / 28 BROWN"></label>
+            <label class="f">컬러 추가 (컬러차트에서 고르기)<input id="e-addcolor" list="${dlId}" placeholder="번호나 이름 입력 후 Enter"><datalist id="${dlId}">${REF.colors.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+          </div>
+          <div class="chips" id="e-chips">${colorChips(d)}</div>
+          <div class="g"><label class="f" style="margin-top:10px">소재<textarea id="e-material" data-f="material" rows="2" placeholder="[겉감]면100%">${esc(d.material)}</textarea></label></div>
+        </div>
+        <div class="grp"><h3>촬영 구성 <small>입체컷이 아니면 일반컷 단가로 계산해요</small></h3>
+          <label class="ck"><input type="checkbox" id="e-ip" data-f="ip" ${d.ip ? 'checked' : ''}>입체컷</label>
+          <div class="g g3" style="margin-top:6px">${SHOOT.map(([k, n]) => `<label class="f">${n} (횟수)<input type="number" min="0" max="20" id="e-shoot-${k}" data-shoot="${k}" value="${esc(d.shoot[k] || '')}"></label>`).join('')}</div>
+        </div>
+        <div class="grp"><h3>체크포인트</h3>
+          ${CP.map(([k, l, o]) => segRow('cp', k, l, o, d.cp[k])).join('')}
+          <details style="margin:10px 0 8px"><summary style="cursor:pointer;font-size:13.5px;color:var(--muted)">신발일 때</summary>
+            ${SHOE.map(([k, l, o]) => segRow('shoe', k, l, o, d.shoe[k])).join('')}
+            <div class="g g3" style="margin-top:8px"><label class="f">굽 여부<select id="e-heelYN" data-f="heelYN"><option value=""></option>${['Y', 'N'].map(v => `<option${d.heelYN === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+            <label class="f">굽높이 (cm)<input id="e-heel" data-f="heel" inputmode="decimal" value="${esc(d.heel)}"></label></div>
+          </details>
+        </div>
+        <div class="grp"><h3>치수 <small>숫자만 넣으면 문구가 만들어져요. 세트 · 신발처럼 형식이 다르면 직접 입력</small></h3>
+          <div class="g g5"><label class="f">기준사이즈<input id="e-sbase" data-size="base" value="${esc(d.size.base)}" placeholder="S, 110, FRE"></label>
+            ${MEAS.map(m => `<label class="f">${m}<input id="e-m-${m}" data-meas="${m}" inputmode="decimal" value="${esc(d.size.m[m] ?? '')}"></label>`).join('')}</div>
+          <label class="f">치수 직접 입력 <small>채우면 위 숫자 대신 이 문구를 써요</small><textarea id="e-sraw" data-size="raw" rows="2">${esc(d.size.raw)}</textarea></label>
+          <div class="preview ${sizeText(d) ? '' : 'none'}" id="e-sizeprev">${esc(sizeText(d) || '치수 문구가 여기에 보여요')}</div>
+        </div>
+        <div class="grp"><h3>고시정보</h3>
+          <div class="g g3">
+            <label class="f">원산지<input id="e-origin" data-f="origin" list="dl-origin" value="${esc(d.origin)}"><datalist id="dl-origin">${REF.origins.map(o => `<option value="${esc(o)}">`).join('')}</datalist></label>
+            <label class="f">제조년월<input type="month" id="e-mfg" data-f="mfg" value="${esc(d.mfg)}"></label>
+            <span></span>
+            <label class="f full">세탁방법<input id="e-wash" data-f="wash" list="dl-care" value="${esc(d.wash)}" placeholder="두 글자 이상 입력하면 자주 쓴 문구가 떠요"><datalist id="dl-care">${[...settings.care, ...REF.care].map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+          </div>
+        </div>
+        <div class="grp"><h3>카테고리 <span class="sug" id="e-catsug">${cs ? `추천: ${esc(cs.filter(Boolean).join(' / '))} <button type="button" class="link" data-act="usecat">채우기</button>` : ''}</span></h3>
+          <div class="g g3">
+            <label class="f">표준상품군<input id="e-ac" data-f="ac" value="${esc(d.ac)}" inputmode="numeric"></label>
+            <label class="f">전시카테고리1<input id="e-ad" data-f="ad" value="${esc(d.ad)}" inputmode="numeric"></label>
+            <label class="f">전시카테고리2<input id="e-ae" data-f="ae" value="${esc(d.ae)}" inputmode="numeric"></label>
+          </div>
+        </div>
+        <div class="grp" style="border-bottom:0"><h3>기타</h3>
+          <div class="g g3"><label class="f span2">비고<textarea id="e-memo" data-f="memo" rows="2">${esc(d.memo)}</textarea></label>
+            <label class="f">FA 상태<select id="e-fa" data-f="fa">${['', '상세 작업 중', '상세 완료'].map(v => `<option${d.fa === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+        </div>
+      </form>
+      <div class="pf"><button class="btn primary" data-act="save">${edit.isNew ? '추가하기' : '저장'}</button>
+        ${edit.isNew ? '' : '<button class="btn" data-act="clone">컬러추가로 복제</button>'}
+        <span class="spacer"></span>${edit.isNew ? '' : `<button class="btn danger${edit.armed ? ' armed' : ''}" data-act="del">${edit.armed ? '한 번 더 누르면 지워요' : '지우기'}</button>`}
+        <button class="btn" data-act="close">취소</button></div>`;
+    const f = $('#eform');
+    f.addEventListener('input', onEditInput);
+    f.addEventListener('change', onEditInput);
+    f.addEventListener('submit', e => e.preventDefault());
+    $('#e-brandsel').addEventListener('change', e => pickBrand(e.target.value));
+    $('#e-addcolor').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addColor(e.target.value); e.target.value = ''; } });
+    $('#e-addcolor').addEventListener('change', e => { if (REF.colors.includes(e.target.value)) { addColor(e.target.value); e.target.value = ''; } });
+  }
+  const brandList = () => Object.entries({ ...REF.brands, ...settings.brands }).sort((a, b) => a[1].replace(/^KDR_|^LX_/, '').localeCompare(b[1].replace(/^KDR_|^LX_/, ''), 'ko'));
+  const prefixOf = d => (d.style || '').slice(0, 2).toUpperCase();
+  function brandOptions(d) {
+    const cur = prefixOf(d), list = brandList(), known = list.some(([c]) => c === cur);
+    return `<option value="">브랜드 고르기</option>${!known && cur.length === 2 ? `<option value="" selected>코드 ${esc(cur)} (등록 안 됨)</option>` : ''}
+      ${list.map(([c, n]) => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(n)} · ${esc(c)}</option>`).join('')}<option value="__new">+ 새 브랜드 등록…</option>`;
+  }
+  const HIST = ['origin', 'wash'];
+  const stamp = p => p.createdAt || p.updated || p.created || '';
+  function lastOfBrand(code, exceptId) {
+    return all().filter(p => p.id !== exceptId && !p.demo && prefixOf(p) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0]
+      || all().filter(p => p.id !== exceptId && prefixOf(p) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
+  }
+  function lastBrand() {
+    let c = ''; try { c = localStorage.getItem('pl-lastbrand') || ''; } catch {}
+    if (c) return c;
+    const p = all().filter(x => x.style).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
+    return p ? prefixOf(p) : '';
+  }
+  // 같은 브랜드의 지난 제품에서 원산지 · 세탁방법 · 기준사이즈를 빈칸에만 채움
+  function applyHistory(d, code) {
+    const src = lastOfBrand(code, d.id); if (!src) return null;
+    const got = [];
+    HIST.forEach(k => { if (!d[k] && src[k]) { d[k] = src[k]; got.push(k); } });
+    if (!d.size.base && src.size?.base) { d.size.base = src.size.base; got.push('base'); }
+    return got.length ? { src, got } : null;
+  }
+  const histNote = h => h ? `지난 ${esc(h.src.name || h.src.style)}에서 ${h.got.map(k => ({ origin: '원산지', wash: '세탁방법', base: '기준사이즈' }[k])).join(' · ')}를 가져왔어요` : '';
+  function newProduct() {
+    const b = blank(), code = lastBrand();
+    if (code) { b.style = code; b._hist = applyHistory(b, code); }
+    openEdit(b, true);
+  }
+  function pickBrand(code) {
+    const d = edit.draft, st = d.style || '';
+    if (code === '__new') { $('#e-newbrand').hidden = false; $('#e-nbcode').value = prefixOf(d).length === 2 && !brandList().some(([c]) => c === prefixOf(d)) ? prefixOf(d) : ''; $('#e-nbcode').focus(); return; }
+    $('#e-newbrand').hidden = true;
+    if (!code) return;
+    d.brand = '';
+    d.style = st.length >= 2 && /^[A-Z]{2}/.test(st) ? code + st.slice(2) : code + st.replace(/^[A-Z]{0,1}/, '');
+    const el = $('#e-style'); el.value = d.style; el.focus(); el.setSelectionRange(d.style.length, d.style.length);
+    if (edit.isNew) { (edit.hist?.got || []).forEach(k => { if (k === 'base') d.size.base = ''; else d[k] = ''; }); edit.hist = null; const h = applyHistory(d, code); $('#e-origin').value = d.origin; $('#e-wash').value = d.wash; $('#e-sbase').value = d.size.base; edit.hist = h; }
+    refreshEdit();
+  }
+  function colorChips(d) { return colorsOf(d).map((c, i) => `<span class="chip${colorKnown(c) ? '' : ' bad'}" title="${colorKnown(c) ? '' : '컬러차트에 없는 이름'}">${esc(c)}<button type="button" data-delcolor="${i}" aria-label="${esc(c)} 빼기">×</button></span>`).join(''); }
+  function addColor(v) {
+    v = v.trim(); if (!v) return;
+    const hit = REF.colors.find(c => c.toUpperCase() === v.toUpperCase() || c.startsWith(v.padStart(2, '0') + ' ')) || v.toUpperCase();
+    const d = edit.draft, l = colorsOf(d); if (!l.includes(hit)) l.push(hit);
+    d.color = l.join(' / '); $('#e-color').value = d.color; refreshEdit();
+  }
+  function refreshEdit() {
+    const d = edit.draft;
+    $('#e-auto').innerHTML = autoLine(d);
+    $('#e-chips').innerHTML = colorChips(d);
+    const st = sizeText(d), pv = $('#e-sizeprev'); pv.textContent = st || '치수 문구가 여기에 보여요'; pv.classList.toggle('none', !st);
+    const cs = catSug(d); $('#e-catsug').innerHTML = cs ? `추천: ${esc(cs.filter(Boolean).join(' / '))} <button type="button" class="link" data-act="usecat">채우기</button>` : '';
+  }
+  function onEditInput(e) {
+    const t = e.target, d = edit.draft;
+    if (t.id === 'e-brandsel' || t.id === 'e-nbcode' || t.id === 'e-nbname') return;
+    if (t.dataset.f) { const k = t.dataset.f; d[k] = t.type === 'checkbox' ? t.checked : (k === 'style' ? t.value.toUpperCase().trim() : t.value);
+      if (k === 'style') { d.brand = ''; const sel = $('#e-brandsel'); if (sel && (sel.value || '') !== prefixOf(d)) sel.innerHTML = brandOptions(d); } }
+    else if (t.dataset.shoot) d.shoot[t.dataset.shoot] = t.value === '' ? '' : Math.max(0, +t.value || 0);
+    else if (t.dataset.size) d.size[t.dataset.size] = t.value;
+    else if (t.dataset.meas) d.size.m[t.dataset.meas] = t.value.trim();
+    else return;
+    refreshEdit();
+  }
+  async function saveEdit() {
+    const d = edit.draft;
+    if (!d.style && !d.name) { toast('스타일넘버나 상품명 중 하나는 넣어 주세요.'); $('#e-style').focus(); return; }
+    if (!d.month) d.month = (d.webDate || d.inDate || today()).slice(0, 7);
+    if (DONE.includes(d.status) && !d.webDate) d.webDate = today();
+    const prev = products.get(d.id) ? structuredClone(products.get(d.id)) : null;
+    if (!d.createdAt) d.createdAt = new Date().toISOString();
+    if (edit.isNew && prefixOf(d).length === 2) { try { localStorage.setItem('pl-lastbrand', prefixOf(d)); } catch {} }
+    await putProduct(d); closeDlg(); render();
+    toast(edit?.isNew === false || prev ? '저장했어요.' : '추가했어요.', prev ? () => putProduct(prev).then(render) : () => dropProduct(d.id).then(render));
+  }
+  function closeDlg() { $('#dlg').hidden = true; edit = null; document.body.classList.remove('dlg-open'); }
+
+  /* ---------- 붙여넣기 · 백업 창 ---------- */
+  function openText(title, text) {
+    $('#panel').className = 'panel small';
+    $('#panel').innerHTML = `<div class="ph"><div class="ttl"><h2>${esc(title)}</h2><span class="spacer"></span><button class="link" data-act="close">닫기 ✕</button></div></div>
+      <div class="pb"><textarea class="paste" readonly id="t-out">${esc(text)}</textarea></div>`;
+    $('#dlg').hidden = false; setTimeout(() => $('#t-out').select(), 30);
+  }
+  function openPaste(kind) {
+    $('#panel').className = 'panel small';
+    const restore = kind === 'restore';
+    $('#panel').innerHTML = `<div class="ph"><div class="ttl"><h2>${restore ? '백업으로 복원' : '엑셀에서 붙여넣기'}</h2><span class="spacer"></span><button class="link" data-act="close">닫기 ✕</button></div>
+      <p class="note" style="margin:0">${restore ? "'백업 복사'로 받아 둔 내용을 붙여 넣으세요. 지금 목록이 그 내용으로 바뀌어요." : '예전 리스트 엑셀에서 제품 행을 A열(웹 완성 날짜)부터 AE열까지 골라 복사해 붙여 넣으세요. 제목 줄, 날짜 구분 줄, 메모 줄은 알아서 건너뛰어요.'}</p></div>
+      <div class="pb"><textarea class="paste" id="t-in" placeholder="여기에 붙여넣기"></textarea>
+        ${restore ? '' : `<div class="g g3" style="margin-top:12px"><label class="f">날짜에 쓸 연도<input id="t-year" inputmode="numeric" value="${view.year}"></label>
+          <label class="f">작업월 <small>비우면 웹완성일 → 입고일 순</small><input type="month" id="t-month"></label></div>`}
+        <p class="note" id="t-info"></p></div>
+      <div class="pf"><button class="btn primary" data-act="${restore ? 'dorestore' : 'doimport'}">${restore ? '복원하기' : '가져오기'}</button><button class="btn" data-act="close">취소</button></div>`;
+    $('#dlg').hidden = false;
+    if (!restore) $('#t-in').oninput = () => { const r = parseImport(); $('#t-info').textContent = r.length ? `제품 ${r.length}개를 찾았어요.` : ''; };
+    setTimeout(() => $('#t-in').focus(), 30);
+  }
+  function splitTsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else if (ch === '"' && cell === '') q = true;
+      else if (ch === '\t') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(c => c.trim()));
+  }
+  function parseImport() {
+    const text = $('#t-in')?.value || '', year = +($('#t-year')?.value) || view.year, forceM = $('#t-month')?.value || '';
+    const kd = s => { if (!s) return ''; let m = s.match(/(\d{4})[.-](\d{1,2})[.-](\d{1,2})/); if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+      m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || s.match(/^(\d{1,2})[./](\d{1,2})$/); return m ? `${year}-${pad(m[1])}-${pad(m[2])}` : ''; };
+    const cnt = (k, re) => { const m = [...k.matchAll(re)]; return m.length ? m.reduce((a, x) => a + +x[1], 0) : ''; };
+    const SIZE_RE = /^\[(.+?)사이즈 기준\s*\/\s*단위\s*:\s*cm\]\s*(.*?)\s*\(재는 위치에 따라 약간의 오차가 있을 수 있습니다\.?\)\s*$/;
+    const out = []; let secWeb = '';
+    for (const r of splitTsv(text)) {
+      const g = i => r[i] || '';
+      if (!g(5) || g(5) === '스타일넘버') { if (g(0) && g(1) && !g(4)) secWeb = kd(g(0)); continue; }
+      if (!/[A-Za-z]{2}/.test(g(5))) continue;
+      const webDate = kd(g(0)) || secWeb, inDate = kd(g(1)), D = g(3), K = g(10);
+      const cpw = (list, k, v) => { const o = list.find(x => x[0] === k)[2]; return /^[123]$/.test(v) ? o[+v - 1] : v; };
+      const size = { base: '', m: {}, raw: '' }, sm = g(20).match(SIZE_RE);
+      if (sm) {
+        const toks = sm[2].split(/\s+/).filter(Boolean), m = {}; let ok = true;
+        for (const t of toks) { const x = t.match(new RegExp(`^(${[...MEAS].sort((a, b) => b.length - a.length).join('|')})(\\d+(?:\\.\\d+)?)$`)); if (!x || m[x[1]]) { ok = false; break; } m[x[1]] = x[2]; }
+        if (ok && Object.keys(m).join() === MEAS.filter(k => m[k]).join()) { size.base = sm[1].trim(); size.m = m; } else size.raw = g(20);
+      } else size.raw = g(20);
+      out.push(norm({ id: uid(), month: forceM || (webDate || inDate || today()).slice(0, 7), inDate, webDate, due: '',
+        status: '등록완료', type: /컬러추가/.test(D) ? '컬러추가' : '신규', urgent: /급/.test(D), style: g(5).toUpperCase(), name: g(6), code: g(7), material: g(8), color: g(9),
+        ip: /입체컷/.test(K), shoot: { add: cnt(K, /(?<!입체)추가촬영-\s*(\d)/g), thumb: cnt(K, /메인썸네일-\s*(\d)/g), set: cnt(K, /세트연출-\s*(\d)/g), neck: cnt(K, /목라벨제거-\s*(\d)/g), care: cnt(K, /케어라벨[^-]*-\s*(\d)/g), ipadd: cnt(K, /입체추가촬영-\s*(\d)/g) },
+        cp: Object.fromEntries(CP.map(([k], i) => [k, cpw(CP, k, g(12 + i))])), shoe: Object.fromEntries(SHOE.map(([k], i) => [k, cpw(SHOE, k, g(17 + i))])),
+        size, origin: g(21), wash: g(22), mfg: /^\d{4}-\d{2}/.test(g(23)) ? g(23).slice(0, 7) : '', heelYN: g(26), heel: g(27), ac: g(28), ad: g(29), ae: g(30), memo: D }));
+    }
+    return out;
+  }
+
+  /* ---------- 예시 데이터 ---------- */
+  async function addDemo() {
+    let sd = 20261220; const rnd = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
+    const pick = a => a[Math.floor(rnd() * a.length)], t = today();
+    const addD = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const SET = [['ML', 'JP', '리버시블 경량 패딩'], ['RG', 'OW', '셔링 플리츠 원피스'], ['TG', 'MS', '와이드 핏 집업 셋트'], ['LB', 'TJ', '후크 와이드 데님'], ['CK', 'KA', '보들보들 리본 풀오버'],
+      ['CI', 'JM', '트랙 짚업'], ['UL', 'TJ', '스냅 절개 데님'], ['AN', 'PP', '면기모 파자마 바지'], ['ID', 'LA', '스트라이프 긴팔 티'], ['IK', 'TJ', '노기모 벌룬 데님팬츠'],
+      ['CD', 'TA', '크레이프 밴딩 슬랙스'], ['TR', 'YC', '가슴 셔링 체크셔츠'], ['CD', 'JD', '후드 디테쳐블 경량 점퍼'], ['ML', 'MA', '기모 맨투맨'], ['RG', 'CK', '꽈배기 가디건']];
+    const TOP = { 어깨넓이: [30, 45], 소매길이: [35, 60], 가슴둘레: [70, 110], 총장: [40, 70] }, BOT = { 허리둘레: [48, 75], 밑위: [20, 32], 엉덩이둘레: [66, 110], 허벅지둘레: [34, 64], 밑단: [16, 28], 총장: [59, 100] };
+    const mk = (r) => Object.fromEntries(Object.entries(r).map(([k, [a, b]]) => [k, String(a + Math.round(rnd() * (b - a)))]));
+    const months = [ymAdd(thisMonth(), -2), ymAdd(thisMonth(), -1), thisMonth()];
+    const list = [];
+    for (let k = 0; k < 30; k++) {
+      const [bc, it, nm] = SET[k % SET.length], m = months[k < 8 ? 0 : k < 17 ? 1 : 2];
+      const inDate = `${m}-${pad(1 + Math.floor(rnd() * 24))}`, lastM = m === thisMonth();
+      const status = !lastM ? (k % 9 === 0 ? '메일전송' : '등록완료') : pick(['입고', '입고', '촬영', '촬영', '보정', '상세제작', '상세제작', '등록완료']);
+      const due = addD(inDate, 7 + Math.floor(rnd() * 6)), done = DONE.includes(status);
+      const cols = [...new Set([pick(REF.colors), pick(REF.colors), pick(REF.colors)].slice(0, 1 + Math.floor(rnd() * 3)))];
+      const bottom = ['TJ', 'TA', 'PP'].includes(it);
+      list.push(norm({ id: uid(), demo: true, month: m, inDate: inDate > t ? t : inDate, due, webDate: done ? (due > t ? t : due) : '', status, type: k % 7 === 3 ? '컬러추가' : '신규', urgent: k % 11 === 5,
+        style: `${bc}${it}26W${pad(k + 10)}`, code: `2612${pad(k)}1${String(10000 + k * 37).slice(-5)}`, name: `${nm} (예시)`, color: cols.join(' / '),
+        material: pick(['[겉감]면100%', '[겉감]폴리에스터100%', '[겉감]면76% 폴리에스터18% 폴리우레탄6%', '[겉감]나일론81% 폴리우레탄19%']), ip: bottom && rnd() < 0.5,
+        shoot: { set: rnd() < 0.3 ? 1 + Math.floor(rnd() * 2) : '', add: rnd() < 0.15 ? 1 : '', thumb: rnd() < 0.1 ? 1 : '' },
+        cp: lastM && !done && rnd() < 0.5 ? {} : { c1: pick(CP[0][2]), c2: '적당함', c3: '안감없음', c4: pick(['약간비침', '비침없음']), c5: pick(CP[4][2]) },
+        size: lastM && ['입고', '촬영'].includes(status) ? { base: '', m: {}, raw: '' } : { base: pick(['S', 'M', '110', '130', 'FRE']), m: mk(bottom ? BOT : TOP), raw: '' },
+        origin: pick(['중국', '중국', '베트남', '인도', '미얀마']), wash: pick(REF.care.slice(0, 12)), mfg: ymAdd(m, -2),
+        ...(() => { const c = REF.cats[(bc + it).toUpperCase()]; return c ? { ac: c[0], ad: c[1], ae: c[2] } : {}; })(), memo: '예시 데이터예요.' }));
+    }
+    for (const p of list) await putProduct(p);
+    render(); toast('예시 30건을 넣었어요. 기준정보에서 한 번에 지울 수 있어요.');
+  }
+
+  /* ---------- 공통 ---------- */
+  let toastTimer;
+  function toast(msg, undo) {
+    $('#toast-msg').textContent = msg; $('#toast').hidden = false;
+    const b = $('#toast-undo'); b.hidden = !undo; b.onclick = () => { $('#toast').hidden = true; undo && undo(); };
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, undo ? 7000 : 3500);
+  }
+  function render() {
+    if (mode === 'wait') return;
+    document.querySelectorAll('[data-nav]').forEach(a => a.setAttribute('aria-current', a.dataset.nav === view.page ? 'page' : 'false'));
+    const late = all().filter(p => ACTIVE.includes(p.status) && dueState(p) === 'late').length;
+    $('#badge-late').textContent = late || '';
+    $('#storefoot').textContent = mode === 'db' ? '공유 저장소에 저장돼요. 같은 링크로 여는 기기에서 함께 보여요.' : '이 브라우저에만 저장돼요. 기준정보에서 백업해 두세요.';
+    ({ home: renderHome, list: renderList, settle: renderSettle, export: renderExport, settings: renderSettings }[view.page] || renderHome)();
+  }
+  function route() { const h = location.hash.slice(1); view.page = ['home', 'list', 'settle', 'export', 'settings'].includes(h) ? h : 'home'; render(); window.scrollTo(0, 0); }
+  addEventListener('hashchange', route);
+  addEventListener('claude:export', e => e.detail?.setRows?.('#plist', filtered().map(p => ({ 상태: p.status, 등록마감: p.due, 스타일넘버: p.style, 브랜드: brandOf(p), 상품명: p.name, 컬러: p.color, 작업월: p.month, 웹완성일: p.webDate }))));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-open][role=button]')) { e.preventDefault(); const p = products.get(e.target.dataset.open); if (p) openEdit(p, false); }
+  });
+  $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
+
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('button, [data-open], [data-golist], input[type=checkbox]'); if (!t) return;
+    const d = t.dataset;
+    if (d.sel) { e.stopPropagation(); t.checked ? view.sel.add(d.sel) : view.sel.delete(d.sel); renderList(); return; }
+    if (d.act === 'selall') { const ids = filtered().map(p => p.id); if (t.checked) ids.forEach(i => view.sel.add(i)); else view.sel.clear(); renderList(); return; }
+    if (d.next) { e.stopPropagation(); const p = structuredClone(products.get(d.next)); const prev = structuredClone(p); const i = ACTIVE.indexOf(p.status);
+      p.status = ACTIVE[i + 1] || '등록완료'; if (DONE.includes(p.status) && !p.webDate) p.webDate = today(); await putProduct(p); render(); toast(`${p.style || p.name} → ${p.status}`, () => putProduct(prev).then(render)); return; }
+    if (d.golist) { view.lstatus = d.golist; view.month = 'all'; return; }
+    if (d.seg) {
+      const [grp, k] = d.seg.split('.'), dr = edit.draft;
+      if (!k) dr[grp] = d.v; else dr[grp][k] = dr[grp][k] === d.v ? '' : d.v;
+      t.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !k ? b.dataset.v === dr[grp] : b.dataset.v === dr[grp][k]));
+      refreshEdit(); return;
+    }
+    if (d.delcolor) { const l = colorsOf(edit.draft); l.splice(+d.delcolor, 1); edit.draft.color = l.join(' / '); $('#e-color').value = edit.draft.color; refreshEdit(); return; }
+    if (d.open && !d.act) { if (e.target.closest('.cb')) return; const p = products.get(d.open); if (p) openEdit(p, false); return; }
+    if (d.month) { view.month = d.month; if (d.month !== 'all') view.year = +d.month.slice(0, 4); view.sel.clear(); view.more = 150; render(); return; }
+    if (d.lstatus) { view.lstatus = d.lstatus; view.sel.clear(); render(); return; }
+    if (d.delbrand) { delete settings.brands[d.delbrand]; await putSettings(); render(); return; }
+    switch (d.act) {
+      case 'new': newProduct(); break;
+      case 'mprev': case 'mnext': { const m = view.month === 'all' ? thisMonth() : view.month; view.month = ymAdd(m, d.act === 'mprev' ? -1 : 1); view.year = +view.month.slice(0, 4); render(); break; }
+      case 'yprev': case 'ynext': view.year += d.act === 'yprev' ? -1 : 1; if (view.month !== 'all') view.month = `${view.year}${view.month.slice(4)}`; render(); break;
+      case 'more': view.more += 150; render(); break;
+      case 'close': closeDlg(); break;
+      case 'save': await saveEdit(); break;
+      case 'del': if (!edit.armed) { edit.armed = true; t.classList.add('armed'); t.textContent = '한 번 더 누르면 지워요'; break; }
+        { const prev = structuredClone(products.get(edit.draft.id)); await dropProduct(edit.draft.id); closeDlg(); render(); toast('지웠어요.', () => putProduct(prev).then(render)); } break;
+      case 'clone': { const c = norm(structuredClone(edit.draft)); Object.assign(c, { id: uid(), type: '컬러추가', status: '입고', color: '', webDate: '', due: '', inDate: today(), month: thisMonth(), demo: false, created: today() }); openEdit(c, true); toast('컬러만 새로 넣으면 돼요.'); break; }
+      case 'usecat': { const cs = catSug(edit.draft); if (cs) { ['ac', 'ad', 'ae'].forEach((k, i) => { edit.draft[k] = cs[i] || ''; $('#e-' + k).value = cs[i] || ''; }); } break; }
+      case 'bulkst': { const st = $('#bulkst').value, ids = [...view.sel].filter(i => products.has(i)); for (const i of ids) { const p = structuredClone(products.get(i)); p.status = st; if (DONE.includes(st) && !p.webDate) p.webDate = today(); await putProduct(p); } view.sel.clear(); render(); toast(`${ids.length}개를 ${st}(으)로 바꿨어요.`); break; }
+      case 'bulkdel': { if (!t.classList.contains('armed')) { t.classList.add('armed'); t.textContent = '한 번 더 누르면 지워요'; break; }
+        const ids = [...view.sel].filter(i => products.has(i)), prev = ids.map(i => structuredClone(products.get(i))); for (const i of ids) await dropProduct(i); view.sel.clear(); render();
+        toast(`${ids.length}개를 지웠어요.`, async () => { for (const p of prev) await putProduct(p); render(); }); break; }
+      case 'bulkclear': view.sel.clear(); render(); break;
+      case 'paste': openPaste('import'); break;
+      case 'doimport': { const l = parseImport(); if (!l.length) { $('#t-info').textContent = '제품 행을 찾지 못했어요. F열(스타일넘버)이 들어간 행을 복사했는지 확인해 주세요.'; break; }
+        t.disabled = true; for (const p of l) await putProduct(p); closeDlg(); view.month = l[0].month; view.year = +l[0].month.slice(0, 4); location.hash = '#list'; render();
+        toast(`${l.length}개를 가져왔어요.`, async () => { for (const p of l) await dropProduct(p.id); render(); }); break; }
+      case 'demo': await addDemo(); break;
+      case 'undemo': { const l = all().filter(p => p.demo); for (const p of l) await dropProduct(p.id); render(); toast(`예시 ${l.length}개를 지웠어요.`, async () => { for (const p of l) await putProduct(p); render(); }); break; }
+      case 'unex': { const l = all().filter(p => /^ex\d$/.test(p.id)); for (const p of l) await dropProduct(p.id); render(); toast('처음 예시를 지웠어요.', async () => { for (const p of l) await putProduct(p); render(); }); break; }
+      case 'backup': copyText(JSON.stringify({ products: all(), settings }), '백업 내용을 복사했어요. 메모장 등에 붙여 넣어 보관하세요.'); break;
+      case 'restore': openPaste('restore'); break;
+      case 'dorestore': { let dd; try { dd = JSON.parse($('#t-in').value); if (!Array.isArray(dd.products)) throw 0; } catch { $('#t-info').textContent = '백업 내용이 아니에요.'; break; }
+        t.disabled = true; for (const p of all()) if (!dd.products.some(x => x.id === p.id)) await dropProduct(p.id);
+        for (const p of dd.products) await putProduct(norm(p)); if (dd.settings) { settings = { ...settings, ...dd.settings }; await putSettings(); } closeDlg(); render(); toast(`제품 ${dd.products.length}개로 복원했어요.`); break; }
+      case 'copytsv': case 'copytsv2': { const { l } = exportList(), rows = l.map(exportRow); copyText(tsv(d.act === 'copytsv' ? [EXPORT_HEAD, ...rows] : rows), `${rows.length}줄을 복사했어요. 엑셀 A열에 붙여 넣으세요.`); break; }
+      case 'regbrand': { const c = $('#e-nbcode').value.trim().toUpperCase(), n = $('#e-nbname').value.trim();
+        if (!/^[A-Z0-9]{2,3}$/.test(c) || !n) { toast('코드(영문 2자리)와 이름을 넣어 주세요.'); break; }
+        const had = REF.brands[c] || settings.brands[c]; settings.brands[c] = n; await putSettings();
+        $('#e-newbrand').hidden = true; $('#e-nbname').value = ''; pickBrand(c); $('#e-brandsel').innerHTML = brandOptions(edit.draft);
+        toast(had ? `${c} 이름을 ${n}(으)로 바꿨어요.` : `${n} (${c}) 브랜드를 등록했어요.`); break; }
+      case 'cancelbrand': $('#e-newbrand').hidden = true; $('#e-brandsel').innerHTML = brandOptions(edit.draft); break;
+      case 'addbrand': { const c = $('#nbcode').value.trim().toUpperCase(), n = $('#nbname').value.trim(); if (!c || !n) { toast('코드와 이름을 넣어 주세요.'); break; } settings.brands[c] = n; await putSettings(); render(); toast(`${c} = ${n}`); break; }
+      case 'addcare': { const v = $('#ncare').value.trim(); if (!v) break; settings.care = [v, ...settings.care.filter(x => x !== v)]; await putSettings(); render(); break; }
+    }
+  });
+
+  route();
+  const boot = data => { if (data?.month) Object.assign(view, { month: data.month, year: data.year, lstatus: data.lstatus || 'all', lbrand: data.lbrand || '', q: data.q || '' }); connect().then(() => { if (data?.edit?.draft) openEdit(data.edit.draft, data.edit.isNew); }); };
+  hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
