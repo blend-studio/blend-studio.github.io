@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="robots" content="noindex,nofollow">
-<style>#gate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,"Noto Sans KR",sans-serif}#gate form{width:260px;display:flex;flex-direction:column;gap:12px}#gate h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}#gate p{font-size:12px;color:#777;margin:0}#gate input{height:44px;border:1px solid #111;padding:0 12px;font-size:20px;letter-spacing:.3em;outline:none;border-radius:0}#gate input:focus{border-color:#0068FF}#gate button{height:40px;border:0;background:#111;color:#fff;font-size:13px;cursor:pointer;border-radius:0}#gate button:disabled{opacity:.5;cursor:default}#gate .err{color:#d33;min-height:16px}html.unlocked #gate{display:none}.who{font-size:12px;color:#555;margin:0 0 8px}.who b{color:#111;font-weight:500}.who button{border:0;background:none;color:#777;text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:6px}.act{list-style:none;margin:0;padding:0;border-top:1px solid #e5e5e5}.act li{display:flex;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #eee;font-size:13px}.act li .t{color:#888;font-size:12px;min-width:76px;font-variant-numeric:tabular-nums}.act li .w{font-weight:500;min-width:48px}.act li .a{color:#0068FF;min-width:34px}.act li .a.del{color:#d33}.act li .p{color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.act li[data-open]{cursor:pointer}.act li[data-open]:hover .p{text-decoration:underline}.by{color:#888;font-size:12px}</style>
-<title>제품 리스트</title>
+<style>#gate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,"Noto Sans KR",sans-serif}#gate form{width:260px;display:flex;flex-direction:column;gap:12px}#gate h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}#gate p{font-size:12px;color:#777;margin:0}#gate input{height:44px;border:1px solid #111;padding:0 12px;font-size:20px;letter-spacing:.3em;outline:none;border-radius:0}#gate input:focus{border-color:#0068FF}#gate input::placeholder{letter-spacing:0}#gate button{height:40px;border:0;background:#111;color:#fff;font-size:13px;cursor:pointer;border-radius:0}#gate button:disabled{opacity:.5;cursor:default}#gate .err{color:#d33;min-height:16px}html.unlocked #gate{display:none}.who{font-size:12px;color:#555;margin:0 0 8px}.who b{color:#111;font-weight:500}.who button{border:0;background:none;color:#777;text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:6px}.act{list-style:none;margin:0;padding:0;border-top:1px solid #e5e5e5}.act li{display:flex;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #eee;font-size:13px}.act li .t{color:#888;font-size:12px;min-width:76px;font-variant-numeric:tabular-nums}.act li .w{font-weight:500;min-width:48px}.act li .a{color:#0068FF;min-width:34px}.act li .a.del{color:#d33}.act li .p{color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.act li[data-open]{cursor:pointer}.act li[data-open]:hover .p{text-decoration:underline}.by{color:#888;font-size:12px}</style>
+<title>BLEND STUDIO 작업 관리</title>
 <meta name="claude:search" content="패션 상세페이지 작업용 월별 제품 리스트와 작업 현황 관리 도구. 제품마다 스타일넘버, 컬러, 소재, 촬영 구성, 체크포인트, 실측 치수, 고시정보를 적고 입고부터 등록까지 진행 상태를 보드로 봅니다. 월별 정산과 등록용 표 복사도 됩니다. 흑백에 파랑 포인트의 업무용 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,10 +223,9 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shotsec { margin-top: 10px; }
 .shotsec h4 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
-.addshot > span { display: block; }
-.addrow { display: flex; gap: 4px; }
-.addrow input { min-width: 0; flex: 1; }
-.addrow .btn { padding: 0 12px; }
+input.newshot { border-style: dashed; cursor: pointer; }
+input.newshot::placeholder { color: var(--muted); }
+input.newshot:focus { border-style: solid; cursor: text; }
 .kvh { font-size: 13px; font-weight: 500; margin: 16px 0 0; }
 .kv label > span .link { font-size: 12px; margin-left: 6px; }
 td.shotc { font-size: 12px; line-height: 1.5; white-space: nowrap; }
@@ -293,7 +292,7 @@ body.dlg-open .toast { bottom: 84px; }
 </style>
 </head>
 <body>
-<div id="gate"><form autocomplete="off"><h1>제품 리스트</h1><p>아이디와 비밀번호를 입력하세요</p><input id="gate-id" type="text" placeholder="아이디" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:0;font-size:15px"><input id="gate-pw" type="password" placeholder="비밀번호" style="font-size:15px"><button type="submit" id="gate-go">들어가기</button><p class="err" id="gate-err"></p></form></div>
+<div id="gate"><form autocomplete="off"><h1 style="font-weight:700;letter-spacing:.02em">BLEND STUDIO</h1><p style="margin-top:-8px">작업 관리 페이지</p><p style="margin-top:8px">아이디와 비밀번호를 입력하세요</p><input id="gate-id" type="text" placeholder="아이디" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:0;font-size:15px"><input id="gate-pw" type="password" placeholder="비밀번호" style="font-size:15px"><button type="submit" id="gate-go">들어가기</button><p class="err" id="gate-err"></p></form></div>
 <script>(function(){
 var API="https://script.google.com/macros/s/AKfycby_Jn7i3LTGuUND85FhCKA495TAaJoUXGSe0xgNIXcjwHqisYlPMa6oVd6iGaf86Sy88g/exec", KEY="tasks-auth", f=document.querySelector("#gate form"), u=document.getElementById("gate-id"), i=document.getElementById("gate-pw"), go=document.getElementById("gate-go"), er=document.getElementById("gate-err");
 function call(a,b){b.id=a.id;b.pw=a.pw;return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()})}
@@ -317,7 +316,7 @@ if(saved&&saved.id)start(saved);else setTimeout(function(){(u.value?i:u).focus()
 
 <div class="app">
   <aside class="side" aria-label="메뉴">
-    <div class="brand">제품 리스트<span>상세페이지 작업 관리</span></div>
+    <div class="brand"><b style="font-weight:700;letter-spacing:.02em">BLEND STUDIO</b><span>작업 관리 페이지</span></div>
     <a class="nav" href="#home" data-nav="home">작업 현황 <span class="badge" id="badge-late"></span></a>
     <a class="nav" href="#list" data-nav="list">제품 리스트</a>
     <a class="nav" href="#settle" data-nav="settle">정산</a>
@@ -776,7 +775,7 @@ const DEFAULT_SETTINGS = {
   function shotGroup(d) {
     return `<h3>촬영 구성 <small>항목별 수량 · 단가는 기준정보에서</small></h3>
       ${SECS.map(([sc, n]) => `<div class="shotsec"><h4>${n}</h4><div class="g g4">${shotItems(sc).map(it => `<label class="f">${esc(it)}<input type="number" min="0" max="99" inputmode="numeric" data-shot="${sc}|${esc(it)}" value="${esc(d.shot?.[sc]?.[it] || '')}"></label>`).join('')}
-        <div class="f addshot"><span>항목 추가</span><div class="addrow"><input data-newshot="${sc}" placeholder="이름" aria-label="${n} 새 항목 이름"><button type="button" class="btn" data-act="addshot" data-sec="${sc}">+</button></div></div></div></div>`).join('')}`;
+        <label class="f">&nbsp;<input class="newshot" data-newshot="${sc}" placeholder="+ 항목 추가" aria-label="${n} 항목 추가: 이름을 넣고 Enter"></label></div></div>`).join('')}`;
   }
   function shotSettings() {
     const base = structuredClone(DEFAULT_SETTINGS.shot), c = settings.shot || {};
@@ -786,6 +785,7 @@ const DEFAULT_SETTINGS = {
   async function addShotItem(sc) {
     const inp = document.querySelector(`[data-newshot="${sc}"]`), v = (inp?.value || '').trim().replace(/\|/g, '');
     if (!v) { inp?.focus(); return; }
+    inp.value = '';
     shotSettings(); if (!settings.shot.items[sc].includes(v)) settings.shot.items[sc] = [...settings.shot.items[sc], v];
     await putSettings();
     if (edit && $('#e-shotgrp')) { $('#e-shotgrp').innerHTML = shotGroup(edit.draft); document.querySelector(`[data-shot="${sc}|${CSS.escape(v)}"]`)?.focus(); }
@@ -872,7 +872,9 @@ const DEFAULT_SETTINGS = {
     f.addEventListener('input', onEditInput);
     f.addEventListener('change', onEditInput);
     f.addEventListener('submit', e => e.preventDefault());
-    f.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.newshot) { e.preventDefault(); addShotItem(e.target.dataset.newshot); } });
+    f.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.newshot) { e.preventDefault(); addShotItem(e.target.dataset.newshot); } if (e.key === 'Escape' && e.target.dataset?.newshot) { e.stopPropagation(); e.target.value = ''; e.target.blur(); } });
+    f.addEventListener('focusin', e => { if (e.target.dataset?.newshot) e.target.placeholder = '이름 입력 후 Enter'; });
+    f.addEventListener('focusout', e => { if (e.target.dataset?.newshot) { if (e.target.value.trim()) addShotItem(e.target.dataset.newshot); else e.target.placeholder = '+ 항목 추가'; } });
     $('#e-brandsel').addEventListener('change', e => pickBrand(e.target.value));
     $('#e-addcolor').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addColor(e.target.value); e.target.value = ''; } });
     $('#e-addcolor').addEventListener('change', e => { if (REF.colors.includes(e.target.value)) { addColor(e.target.value); e.target.value = ''; } });
