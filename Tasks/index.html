@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="robots" content="noindex,nofollow">
-<style>#gate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,"Noto Sans KR",sans-serif}#gate form{width:260px;display:flex;flex-direction:column;gap:12px}#gate h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}#gate p{font-size:12px;color:#777;margin:0}#gate input{height:44px;border:1px solid #111;padding:0 12px;font-size:20px;letter-spacing:.3em;outline:none;border-radius:0}#gate input:focus{border-color:#0068FF}#gate button{height:40px;border:0;background:#111;color:#fff;font-size:13px;cursor:pointer;border-radius:0}#gate button:disabled{opacity:.5;cursor:default}#gate .err{color:#d33;min-height:16px}html.unlocked #gate{display:none}</style>
+<style>#gate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,"Noto Sans KR",sans-serif}#gate form{width:260px;display:flex;flex-direction:column;gap:12px}#gate h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}#gate p{font-size:12px;color:#777;margin:0}#gate input{height:44px;border:1px solid #111;padding:0 12px;font-size:20px;letter-spacing:.3em;outline:none;border-radius:0}#gate input:focus{border-color:#0068FF}#gate button{height:40px;border:0;background:#111;color:#fff;font-size:13px;cursor:pointer;border-radius:0}#gate button:disabled{opacity:.5;cursor:default}#gate .err{color:#d33;min-height:16px}html.unlocked #gate{display:none}.who{font-size:12px;color:#555;margin:0 0 8px}.who b{color:#111;font-weight:500}.who button{border:0;background:none;color:#777;text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:6px}.act{list-style:none;margin:0;padding:0;border-top:1px solid #e5e5e5}.act li{display:flex;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #eee;font-size:13px}.act li .t{color:#888;font-size:12px;min-width:76px;font-variant-numeric:tabular-nums}.act li .w{font-weight:500;min-width:48px}.act li .a{color:#0068FF;min-width:34px}.act li .a.del{color:#d33}.act li .p{color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.act li[data-open]{cursor:pointer}.act li[data-open]:hover .p{text-decoration:underline}.by{color:#888;font-size:12px}</style>
 <title>제품 리스트</title>
 <meta name="claude:search" content="패션 상세페이지 작업용 월별 제품 리스트와 작업 현황 관리 도구. 제품마다 스타일넘버, 컬러, 소재, 촬영 구성, 체크포인트, 실측 치수, 고시정보를 적고 입고부터 등록까지 진행 상태를 보드로 봅니다. 월별 정산과 등록용 표 복사도 됩니다. 흑백에 파랑 포인트의 업무용 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -284,25 +284,25 @@ body.dlg-open .toast { bottom: 84px; }
 </style>
 </head>
 <body>
-<div id="gate"><form autocomplete="off"><h1>제품 리스트</h1><p>비밀번호를 입력하세요</p><input id="gate-pw" type="password" inputmode="numeric" autofocus><button type="submit" id="gate-go">들어가기</button><p class="err" id="gate-err"></p></form></div>
+<div id="gate"><form autocomplete="off"><h1>제품 리스트</h1><p>아이디와 비밀번호를 입력하세요</p><input id="gate-id" type="text" placeholder="아이디" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:0;font-size:15px"><input id="gate-pw" type="password" placeholder="비밀번호" style="font-size:15px"><button type="submit" id="gate-go">들어가기</button><p class="err" id="gate-err"></p></form></div>
 <script>(function(){
-var API="https://script.google.com/macros/s/AKfycby_Jn7i3LTGuUND85FhCKA495TAaJoUXGSe0xgNIXcjwHqisYlPMa6oVd6iGaf86Sy88g/exec", KEY="tasks-pw", f=document.querySelector("#gate form"), i=document.getElementById("gate-pw"), go=document.getElementById("gate-go"), er=document.getElementById("gate-err");
-function call(pw,b){b.pw=pw;return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()})}
+var API="https://script.google.com/macros/s/AKfycby_Jn7i3LTGuUND85FhCKA495TAaJoUXGSe0xgNIXcjwHqisYlPMa6oVd6iGaf86Sy88g/exec", KEY="tasks-auth", f=document.querySelector("#gate form"), u=document.getElementById("gate-id"), i=document.getElementById("gate-pw"), go=document.getElementById("gate-go"), er=document.getElementById("gate-err");
+function call(a,b){b.id=a.id;b.pw=a.pw;return fetch(API,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()})}
 function busy(on){go.disabled=on;go.textContent=on?"불러오는 중…":"들어가기"}
-async function start(pw){
+async function start(a){
   busy(true);er.textContent="";
-  var r; try{r=await call(pw,{op:"auth"})}catch(e){busy(false);er.textContent="저장소에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.";return}
+  var r; try{r=await call(a,{op:"auth"})}catch(e){busy(false);er.textContent="저장소에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.";return}
   if(!r||!r.ok){busy(false);try{sessionStorage.removeItem(KEY)}catch(_){}
-    er.textContent=r&&r.error==="pw"?"비밀번호가 맞지 않아요":"저장소 오류: "+(r&&r.error||"알 수 없음");i.value="";i.focus();return}
-  try{sessionStorage.setItem(KEY,pw)}catch(_){}
+    er.textContent=r&&r.error==="pw"?"아이디나 비밀번호가 맞지 않아요":"저장소 오류: "+(r&&r.error||"알 수 없음");i.value="";i.focus();return}
+  try{sessionStorage.setItem(KEY,JSON.stringify(a));localStorage.setItem("tasks-id",a.id)}catch(_){}
   document.getElementById("ref").textContent=JSON.stringify(r.ref||{});
-  window.__SHEET={boot:r,call:function(b){return call(pw,b)},relock:function(){try{sessionStorage.removeItem(KEY)}catch(_){}location.reload()}};
+  window.__SHEET={boot:r,me:r.me||{name:a.id},call:function(b){return call(a,b)},logout:function(){try{sessionStorage.removeItem(KEY)}catch(_){}location.reload()},relock:function(){try{sessionStorage.removeItem(KEY)}catch(_){}location.reload()}};
   var sc=document.createElement("script");sc.textContent=document.getElementById("appsrc").textContent;document.body.appendChild(sc);
   document.documentElement.classList.add("unlocked");
 }
-f.addEventListener("submit",function(e){e.preventDefault();if(i.value)start(i.value)});
-var saved=null;try{saved=sessionStorage.getItem(KEY)}catch(_){}
-if(saved)start(saved);else setTimeout(function(){i.focus()},50);
+f.addEventListener("submit",function(e){e.preventDefault();if(!u.value.trim()){u.focus();return}if(!i.value){i.focus();return}start({id:u.value.trim(),pw:i.value})});
+var saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||"null");u.value=localStorage.getItem("tasks-id")||""}catch(_){}
+if(saved&&saved.id)start(saved);else setTimeout(function(){(u.value?i:u).focus()},50);
 })();</script>
 
 
@@ -315,6 +315,7 @@ if(saved)start(saved);else setTimeout(function(){i.focus()},50);
     <a class="nav" href="#export" data-nav="export">등록용 표</a>
     <div class="grow"></div>
     <a class="nav" href="#settings" data-nav="settings">기준정보 · 데이터</a>
+    <p class="who" id="who"></p>
     <p class="foot" id="storefoot">불러오는 중…</p>
   </aside>
   <main class="main" id="main"><p class="note">불러오는 중…</p></main>
@@ -358,6 +359,7 @@ const DEFAULT_SETTINGS = {
   const won = n => Math.round(n || 0).toLocaleString('ko-KR');
   const uid = () => Math.random().toString(36).slice(2, 10);
   const mLabel = ym => `${+ym.slice(5)}월`;
+  const whenTxt = t => { if (!t) return ''; const d = t.slice(0, 10), h = t.slice(11, 16); return (d === today() ? '오늘' : `${+t.slice(5, 7)}.${t.slice(8, 10)}`) + (h ? ' ' + h : ''); };
 
   /* ---------- 데이터 ---------- */
   let products = new Map(), settings = structuredClone(DEFAULT_SETTINGS), mode = 'wait', dbx = null;
@@ -404,7 +406,7 @@ const DEFAULT_SETTINGS = {
   /* ---------- 구글 시트 저장소 ---------- */
   const mergeSettings = d => ({ ...structuredClone(DEFAULT_SETTINGS), ...d, price: { ...DEFAULT_SETTINGS.price, ...(d?.price || {}) }, fixed: { ...DEFAULT_SETTINGS.fixed, ...(d?.fixed || {}) } });
   const Q = { puts: new Map(), dels: new Set(), sv: 0, sent: 0, t: 0, busy: false };
-  let lastTs = 0, syncing = false;
+  let lastTs = 0, syncing = false, activity = [];
   const pending = () => Q.puts.size || Q.dels.size || Q.sv !== Q.sent;
   function qflush() { clearTimeout(Q.t); Q.t = setTimeout(flushNow, 400); }
   async function flushNow() {
@@ -417,7 +419,8 @@ const DEFAULT_SETTINGS = {
     try {
       const r = await S.call(body);
       if (!r.ok) throw r.error || 'err';
-      puts.forEach(p => { if (Q.puts.get(p.id) === p) Q.puts.delete(p.id); });
+      puts.forEach(p => { if (!p.createdBy) p.createdBy = r.by; p.updatedBy = r.by; p.updatedAt = r.at; if (Q.puts.get(p.id) === p) Q.puts.delete(p.id); });
+      setTimeout(sync, 300);
       dels.forEach(i => Q.dels.delete(i));
       Q.sent = sv;
     } catch (e) {
@@ -439,6 +442,7 @@ const DEFAULT_SETTINGS = {
       try { const p = norm(JSON.parse(x.json)); products.set(p.id, p); ch = true; } catch {}
     }
     if (r.settings && Q.sv === Q.sent && r.settings !== JSON.stringify(settings)) { try { settings = mergeSettings(JSON.parse(r.settings)); ch = true; } catch {} }
+    if (r.log && JSON.stringify(r.log) !== JSON.stringify(activity)) { activity = r.log; ch = true; }
     lastTs = Math.max(lastTs, r.ts || 0);
     return ch;
   }
@@ -454,6 +458,8 @@ const DEFAULT_SETTINGS = {
   function connectSheet() {
     const b = window.__SHEET.boot;
     mode = 'sheet'; products = new Map(); applyRemote(b);
+    const me = window.__SHEET.me || {}; $('#who').innerHTML = `<b>${esc(me.name || '')}</b>님 로그인 중<button type="button" id="logout">로그아웃</button>`;
+    $('#logout').onclick = () => { if (pending()) { toast('저장 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; } window.__SHEET.logout(); };
     if (b.fresh) { for (const p of EXAMPLES()) putProduct(p); putSettings(); }
     render();
     setInterval(sync, 15000);
@@ -549,6 +555,8 @@ const DEFAULT_SETTINGS = {
         <div class="col c-done"><div class="col-h"><b>${mLabel(view.month)} 완료</b><span>${doneM.length}</span></div>
           <div class="done-list">${doneM.sort((a, b) => (b.webDate || '').localeCompare(a.webDate || '')).slice(0, 8).map(p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><b style="font-weight:400">${esc(p.name || p.style)}</b><span class="num">${md(p.webDate)}</span></div>`).join('') || '<div><span>아직 없어요</span></div>'}</div></div>
       </div>`}
+      ${activity.length ? `<section class="sec"><div class="row"><h2>최근 변경</h2><span class="note" style="margin:0">누가 언제 무엇을 바꿨는지 · 최근 ${Math.min(activity.length, 12)}건</span></div>
+        <ul class="act">${activity.slice(0, 12).map(a => `<li${a.id && products.has(a.id) ? ` data-open="${esc(a.id)}"` : ''}><span class="t">${esc(whenTxt(a.t))}</span><span class="w">${esc(a.who)}</span><span class="a${a.act === '삭제' ? ' del' : ''}">${esc(a.act)}</span><span class="p">${esc([a.style, a.name].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></section>` : ''}
       <section class="sec">
         <div class="row"><h2>${y}년 월별 제품 수</h2><span class="spacer"></span><span class="legend"><span><i style="background:var(--fg);opacity:.8"></i>완료</span><span><i style="background:var(--accent)"></i>진행 중 · 보류</span></span></div>
         <div class="bars">${cnt.map(c => `<button class="bar${c.m === view.month ? ' on' : ''}" data-month="${c.m}" aria-label="${mLabel(c.m)} ${c.a + c.d}개">
@@ -592,7 +600,7 @@ const DEFAULT_SETTINGS = {
       ${selN ? `<div class="bulk"><b style="font-weight:500">${selN}개 선택</b><span>상태를</span><select id="bulkst">${STATUS.map(s => `<option>${s}</option>`).join('')}</select>
         <button class="btn sm primary" data-act="bulkst">바꾸기</button><button class="btn sm danger" data-act="bulkdel">지우기</button><button class="link" data-act="bulkclear">선택 해제</button></div>` : ''}
       ${rows.length ? `<div class="scroll"><table class="list" id="plist"><thead><tr><th class="cb"><input type="checkbox" data-act="selall" aria-label="모두 선택" ${selN && selN === rows.length ? 'checked' : ''}></th>
-        <th>상태</th><th>등록마감</th><th>스타일넘버 · 브랜드</th><th>상품명</th><th class="hide-m">컬러</th><th class="hide-m">촬영</th><th class="hide-m">웹완성</th></tr></thead><tbody>
+        <th>상태</th><th>등록마감</th><th>스타일넘버 · 브랜드</th><th>상품명</th><th class="hide-m">컬러</th><th class="hide-m">촬영</th><th class="hide-m">웹완성</th><th class="hide-m">마지막 수정</th></tr></thead><tbody>
         ${shown.map(p => { const d = dupsOf(p).length, st = dueState(p); return `<tr data-open="${esc(p.id)}" class="${view.sel.has(p.id) ? 'sel' : ''}">
           <td class="cb"><input type="checkbox" data-sel="${esc(p.id)}" ${view.sel.has(p.id) ? 'checked' : ''} aria-label="선택"></td>
           <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}</td>
@@ -601,7 +609,7 @@ const DEFAULT_SETTINGS = {
           <td class="nm">${esc(p.name)}<span>${esc(p.type !== '신규' ? p.type : '')}${p.type !== '신규' && itemOf(p) ? ' · ' : ''}${esc(itemOf(p))}</span></td>
           <td class="hide-m">${esc(colorsOf(p).map(c => c.replace(/^\d{2}\s+/, '')).join(', '))}</td>
           <td class="hide-m">${p.ip ? '입체' : '일반'}${SHOOT.filter(([k]) => +p.shoot[k]).map(([k, n]) => ` · ${n} ${p.shoot[k]}`).join('')}</td>
-          <td class="hide-m num">${md(p.webDate)}</td></tr>`; }).join('')}
+          <td class="hide-m num">${md(p.webDate)}</td><td class="hide-m by">${esc(p.updatedBy ? `${p.updatedBy} · ${whenTxt(p.updatedAt)}` : '')}</td></tr>`; }).join('')}
         </tbody></table></div>${rows.length > view.more ? `<button class="more" data-act="more">더 보기 (${rows.length - view.more}개 더)</button>` : ''}`
       : `<div class="empty" style="margin-top:14px"><b>${products.size ? '조건에 맞는 제품이 없어요.' : '아직 제품이 없어요.'}</b>${products.size ? '월이나 상태를 바꿔 보세요.' : ''}
         <div class="row"><button class="btn primary" data-act="new">+ 제품 추가</button>${products.size ? '' : '<button class="btn" data-act="demo">예시 데이터 30건 보기</button>'}</div></div>`}`;
@@ -740,6 +748,7 @@ const DEFAULT_SETTINGS = {
     return `<span>브랜드 <b>${esc(brandOf(d) || '—')}</b></span><span>아이템 <b>${esc(itemOf(d) || '—')}</b></span>
       <span>컬러 <b>${colorsOf(d).length}</b></span><span>촬영비 <b class="num">${won(fee(d))}원</b></span>
       ${edit?.hist ? `<span style="color:var(--accent)">${histNote(edit.hist)}</span>` : ''}
+      ${d.updatedBy ? `<span class="by">처음 작성 <b>${esc(d.createdBy || d.updatedBy)}</b> · 마지막 수정 <b>${esc(d.updatedBy)}</b> ${esc(whenTxt(d.updatedAt))}</span>` : ''}
       ${dups.length ? `<span class="warn">같은 스타일넘버가 ${dups.map(x => mLabel(x.month)).join(', ')}에 있어요</span>` : ''}`;
   }
   function drawEdit() {
