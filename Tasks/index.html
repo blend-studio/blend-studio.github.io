@@ -163,7 +163,8 @@ label.f small { color: var(--faint); font-size: 12px; }
 .filters input[type=search] { min-width: 220px; }
 .bulk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: var(--accent-soft); margin-top: 12px; font-size: 14px; }
 .bulk select { width: auto; min-height: 34px; font-size: 14px; }
-.scroll { overflow-x: auto; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.swipe-hint { display: none; font-size: 12px; color: var(--muted); margin: 10px 0 -4px; }
 .list { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-strong); font-size: 14px; margin-top: 12px; }
 .list th { text-align: left; font-weight: 400; font-size: 12.5px; color: var(--muted); padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .list td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -313,7 +314,9 @@ body.dlg-open .toast { bottom: 84px; }
   .col.c-done { grid-column: 1 / -1; min-height: 0; }
 }
 @media (max-width: 900px) {
-  .app { grid-template-columns: minmax(0, 1fr); }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; }
+  .side { align-content: start; }
+  .swipe-hint { display: block; }
   .side { position: static; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 8px; padding: 12px 14px 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .side .brand { padding: 0; font-size: 17px; }
   .menubtn { display: grid; gap: 4px; place-content: center; width: 40px; height: 40px; border: 1px solid var(--line); background: var(--bg); padding: 0; cursor: pointer; }
@@ -797,7 +800,7 @@ const DEFAULT_SETTINGS = {
         <button class="btn primary" data-act="copytsv" ${rows.length ? '' : 'disabled'}>제목 줄과 함께 복사 (${rows.length}개)</button>
         <button class="btn" data-act="copytsv2" ${rows.length ? '' : 'disabled'}>내용만 복사</button>
       </div>
-      ${rows.length ? `<div class="scroll"><table class="tbl raw"><tr>${EXPORT_HEAD.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+      ${rows.length ? `<p class="swipe-hint">표를 옆으로 밀면 ${EXPORT_HEAD.length}개 열을 모두 볼 수 있어요 →</p>` : ''}${rows.length ? `<div class="scroll"><table class="tbl raw"><tr>${EXPORT_HEAD.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
         ${rows.slice(0, 60).map(r => `<tr>${r.map(c => `<td title="${esc(c)}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
         ${rows.length > 60 ? `<p class="note">미리보기는 60줄까지예요. 복사는 ${rows.length}줄 모두 돼요.</p>` : ''}` : '<div class="empty" style="margin-top:14px"><b>이 조건에 맞는 제품이 없어요.</b></div>'}`;
     $('#exm').onchange = e => { view.exportKey = e.target.value; render(); };
