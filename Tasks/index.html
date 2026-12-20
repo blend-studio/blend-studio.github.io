@@ -221,6 +221,15 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .g { display: grid; gap: 10px; margin-bottom: 12px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shotsec { margin-top: 10px; }
+.shotsec h4 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
+.addshot > span { display: block; }
+.addrow { display: flex; gap: 4px; }
+.addrow input { min-width: 0; flex: 1; }
+.addrow .btn { padding: 0 12px; }
+.kvh { font-size: 13px; font-weight: 500; margin: 16px 0 0; }
+.kv label > span .link { font-size: 12px; margin-left: 6px; }
+td.shotc { font-size: 12px; line-height: 1.5; white-space: nowrap; }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .g7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -336,11 +345,14 @@ const CP = [['c1', '신축성', ['좋음', '약간', '없음']], ['c2', '두께�
 const SHOE = [['s1', '신축성', ['거의없음', '약간', '좋음']], ['s2', '피팅', ['슬림', '레귤러', '루즈']], ['s3', '쿠션', ['거의없음', '약간', '좋음']]];
 const MEAS = ['어깨넓이', '소매길이', '가슴둘레', '허리둘레', '밑위', '엉덩이둘레', '허벅지둘레', '밑단', '총장'];
 const SHOOT = [['add', '추가촬영'], ['thumb', '메인썸네일'], ['set', '세트연출'], ['neck', '목라벨제거'], ['care', '케어라벨'], ['ipadd', '입체추가촬영']];
+const SECS = [['studio', '스튜디오'], ['loc', '로케이션']];
+const SHOT_BASE = ['전신', '클로즈', '입체', '일반', '디테일', '케어라벨'];
 const SIZE_TAIL = ' (재는 위치에 따라 약간의 오차가 있을 수 있습니다.)';
 const DEFAULT_SETTINGS = {
   price: { ip: 27000, base: 17000, add: 0, thumb: 0, set: 0, neck: 0, care: 0, ipadd: 0 },
   fixed: { quality: '관련법 및 소비자분쟁 해결기준에 따름', as: '㈜이랜드리테일 1899-9500' },
   brands: {}, care: [],
+  shot: { items: { studio: [...SHOT_BASE], loc: [...SHOT_BASE] }, price: { studio: { 입체: 27000, 일반: 17000 }, loc: {} } },
 };
 </script>
 
@@ -365,14 +377,19 @@ const DEFAULT_SETTINGS = {
   let products = new Map(), settings = structuredClone(DEFAULT_SETTINGS), mode = 'wait', dbx = null;
   const LS = 'pl-v1';
   const blank = () => ({ id: uid(), month: view.month, inDate: today(), due: '', webDate: '', status: '입고', type: '신규', urgent: false,
-    style: '', code: '', name: '', color: '', material: '', ip: false, shoot: {}, cp: {}, shoe: {}, heelYN: '', heel: '',
+    style: '', code: '', name: '', color: '', material: '', shot: { studio: {}, loc: {} }, cp: {}, shoe: {}, heelYN: '', heel: '',
     size: { base: '', m: {}, raw: '' }, origin: '', wash: '', mfg: '', ac: '', ad: '', ae: '', memo: '', fa: '', created: today(), updated: today() });
-  const norm = p => { const b = blank(); return { ...b, ...p, shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
+  const migShot = p => { // 예전 데이터(입체컷 체크 + 추가항목)를 새 촬영 구성으로
+    if (p.shot) return { studio: { ...(p.shot.studio || {}) }, loc: { ...(p.shot.loc || {}) } };
+    const st = {}; if ('ip' in p || p.shoot) { st[p.ip ? '입체' : '일반'] = 1; if (+p.shoot?.care) st['케어라벨'] = +p.shoot.care; }
+    return { studio: st, loc: {} };
+  };
+  const norm = p => { const b = blank(); return { ...b, ...p, shot: migShot(p), shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
   const EXAMPLES = () => {
     const m = thisMonth(), t = today(), add = n => { const d = parseD(t); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     return [
       norm({ id: 'ex1', month: m, inDate: add(-3), due: add(3), status: '촬영', type: '신규', style: 'RGOW26W1C', name: '리본 플리츠 원피스 (예시)', color: '11 PINK / 94 IVORY',
-        material: '[겉감]폴리에스터100% [안감]폴리에스터100%', ip: true, shoot: { thumb: 1 }, origin: '중국', memo: '예시 제품이에요. 지워도 돼요.' }),
+        material: '[겉감]폴리에스터100% [안감]폴리에스터100%', shot: { studio: { 전신: 3, 클로즈: 2, 입체: 1 }, loc: {} }, origin: '중국', memo: '예시 제품이에요. 지워도 돼요.' }),
       norm({ id: 'ex2', month: m, inDate: add(-9), due: add(-2), webDate: add(-2), status: '등록완료', type: '신규', style: 'CDTA26W05', code: '260825129156', name: '뉴테크 세미 와이드 팬츠 (예시)',
         color: '09 BLACK / 28 BROWN / 33 LIGHT BEIGE', material: '[겉감]면76% 폴리에스터18% 폴리우레탄6%', cp: { c1: '좋음', c2: '적당함', c3: '안감없음', c4: '비침없음', c5: '레귤러핏' },
         size: { base: 'S', m: { 허리둘레: '69', 밑위: '32', 엉덩이둘레: '96', 허벅지둘레: '57', 밑단: '26', 총장: '98.5' }, raw: '' }, origin: '베트남',
@@ -493,7 +510,12 @@ const DEFAULT_SETTINGS = {
   const colorsOf = p => (p.color || '').split('/').map(s => s.trim()).filter(Boolean);
   const colorKnown = c => REF.colors.some(x => x.toUpperCase() === c.toUpperCase()) || REF.colors.some(x => x.slice(3).toUpperCase() === c.toUpperCase());
   const dupsOf = p => p.style ? [...products.values()].filter(x => x.id !== p.id && x.style && x.style.toUpperCase() === p.style.toUpperCase()) : [];
-  const fee = p => { const P = settings.price; return (p.style ? (p.ip ? P.ip : P.base) : 0) + SHOOT.reduce((a, [k]) => a + (+p.shoot[k] || 0) * (+P[k] || 0), 0); };
+  const shotItems = sec => settings.shot?.items?.[sec] || SHOT_BASE;
+  const shotPrice = (sec, it) => +(settings.shot?.price?.[sec]?.[it]) || 0;
+  const shotKeys = () => SECS.flatMap(([s]) => shotItems(s).map(it => [s, it]));
+  const shotN = (p, s, it) => +(p.shot?.[s]?.[it]) || 0;
+  const fee = p => SECS.reduce((a, [s]) => a + Object.entries(p.shot?.[s] || {}).reduce((b, [it, n]) => b + (+n || 0) * shotPrice(s, it), 0), 0);
+  const shotShort = p => SECS.map(([s, n]) => { const l = Object.entries(p.shot?.[s] || {}).filter(([, v]) => +v); return l.length ? `${n} ${l.map(([k, v]) => k + v).join(' ')}` : ''; }).filter(Boolean);
   function sizeText(p) {
     const s = p.size || {};
     if ((s.raw || '').trim()) return s.raw.trim();
@@ -608,7 +630,7 @@ const DEFAULT_SETTINGS = {
           <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
           <td class="nm">${esc(p.name)}<span>${esc(p.type !== '신규' ? p.type : '')}${p.type !== '신규' && itemOf(p) ? ' · ' : ''}${esc(itemOf(p))}</span></td>
           <td class="hide-m">${esc(colorsOf(p).map(c => c.replace(/^\d{2}\s+/, '')).join(', '))}</td>
-          <td class="hide-m">${p.ip ? '입체' : '일반'}${SHOOT.filter(([k]) => +p.shoot[k]).map(([k, n]) => ` · ${n} ${p.shoot[k]}`).join('')}</td>
+          <td class="hide-m shotc">${shotShort(p).map(esc).join('<br>')}</td>
           <td class="hide-m num">${md(p.webDate)}</td><td class="hide-m by">${esc(p.updatedBy ? `${p.updatedBy} · ${whenTxt(p.updatedAt)}` : '')}</td></tr>`; }).join('')}
         </tbody></table></div>${rows.length > view.more ? `<button class="more" data-act="more">더 보기 (${rows.length - view.more}개 더)</button>` : ''}`
       : `<div class="empty" style="margin-top:14px"><b>${products.size ? '조건에 맞는 제품이 없어요.' : '아직 제품이 없어요.'}</b>${products.size ? '월이나 상태를 바꿔 보세요.' : ''}
@@ -620,23 +642,26 @@ const DEFAULT_SETTINGS = {
   /* ---------- 화면: 정산 ---------- */
   function renderSettle() {
     const y = view.year, months = [...Array(12)].map((_, i) => `${y}-${pad(i + 1)}`), P = settings.price;
-    const agg = l => ({ n: l.length, c: l.reduce((a, p) => a + colorsOf(p).length, 0), ip: l.filter(p => p.ip).length,
-      ...Object.fromEntries(SHOOT.map(([k]) => [k, l.reduce((a, p) => a + (+p.shoot[k] || 0), 0)])), fee: l.reduce((a, p) => a + fee(p), 0) });
+    const KEYS = shotKeys();
+    const agg = l => { const r = { n: l.length, c: l.reduce((a, p) => a + colorsOf(p).length, 0), fee: l.reduce((a, p) => a + fee(p), 0), studio: 0, loc: 0 };
+      KEYS.forEach(([sc, it]) => { const v = l.reduce((a, p) => a + shotN(p, sc, it), 0); r[sc + '|' + it] = v; r[sc] += v; }); return r; };
     const rows = months.map(m => ({ m, ...agg(inMonth(m)) })), tot = agg(all().filter(p => p.month.startsWith(String(y))));
     const max = Math.max(1, ...rows.map(r => r.fee));
     const mm = view.month === 'all' ? thisMonth() : view.month;
     const brands = [...new Set(inMonth(mm).map(brandOf))].sort().map(b => ({ b, ...agg(inMonth(mm).filter(p => brandOf(p) === b)) }));
-    const head = `<tr><th></th><th>제품</th><th>컬러</th><th>입체컷</th><th>일반컷</th>${SHOOT.map(([, n]) => `<th>${n}</th>`).join('')}<th>촬영비(원)</th></tr>`;
-    const line = (lab, r, cls = '') => `<tr class="${cls}${r.n ? '' : ' zero'}"><td>${lab}</td><td>${r.n}</td><td>${r.c}</td><td>${r.ip}</td><td>${r.n - r.ip}</td>${SHOOT.map(([k]) => `<td>${r[k] || ''}</td>`).join('')}<td class="big">${won(r.fee)}</td></tr>`;
-    const unpriced = SHOOT.filter(([k]) => !+P[k]).map(([, n]) => n);
+    const cols = KEYS.filter(([sc, it]) => tot[sc + '|' + it]);
+    const secN = sc => SECS.find(x => x[0] === sc)[1];
+    const head = `<tr><th></th><th>제품</th><th>컬러</th>${cols.map(([sc, it]) => `<th>${secN(sc)}<br>${esc(it)}</th>`).join('')}<th>촬영비(원)</th></tr>`;
+    const line = (lab, r, cls = '') => `<tr class="${cls}${r.n ? '' : ' zero'}"><td>${lab}</td><td>${r.n}</td><td>${r.c}</td>${cols.map(([sc, it]) => `<td>${r[sc + '|' + it] || ''}</td>`).join('')}<td class="big">${won(r.fee)}</td></tr>`;
+    const unpriced = cols.filter(([sc, it]) => !shotPrice(sc, it)).map(([sc, it]) => `${secN(sc)} ${it}`);
     $('#main').innerHTML = `
       <div class="row"><h1>${y}년 정산</h1><span class="spacer"></span>
         <span class="mstep"><button class="btn" data-act="yprev" aria-label="이전 해">‹</button><b>${y}</b><button class="btn" data-act="ynext" aria-label="다음 해">›</button></span></div>
       <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div class="kpi"><span>올해 촬영비</span><b>${won(tot.fee / 10000)}<small>만원</small></b><small>부가세 별도</small></div>
         <div class="kpi"><span>제품</span><b>${tot.n}</b><small>컬러 ${tot.c}개</small></div>
-        <div class="kpi"><span>입체컷</span><b>${tot.ip}</b><small>${won(P.ip)}원 / 일반 ${won(P.base)}원</small></div>
-        <div class="kpi"><span>추가 항목</span><b>${SHOOT.reduce((a, [k]) => a + tot[k], 0)}</b><small>${unpriced.length ? '단가 없는 항목은 개수만' : '모두 단가 반영'}</small></div>
+        <div class="kpi"><span>스튜디오 촬영</span><b>${tot.studio}</b><small>항목 수량 합계</small></div>
+        <div class="kpi"><span>로케이션 촬영</span><b>${tot.loc}</b><small>${unpriced.length ? '단가 없는 항목은 수량만' : '모두 단가 반영'}</small></div>
       </div>
       <div class="bars" style="height:150px">${rows.map(r => `<button class="bar${r.m === mm ? ' on' : ''}" data-month="${r.m}" aria-label="${mLabel(r.m)} ${won(r.fee)}원"><span class="v">${r.fee ? won(r.fee / 10000) : ''}</span><span class="c"><i class="a" style="height:${r.fee / max * 100}%"></i></span><span class="m">${mLabel(r.m)}</span></button>`).join('')}</div>
       <p class="note">막대 위 숫자는 만원이에요. ${unpriced.length ? `${esc(unpriced.join(', '))}은 단가가 비어 있어 금액에 안 들어가요. <a href="#settings">기준정보에서 단가 넣기</a>` : ''}</p>
@@ -651,8 +676,8 @@ const DEFAULT_SETTINGS = {
     '신축성', '두께감', '안감', '비침', '핏감', '신축성(신발)', '피팅', '쿠션', '치수', '원산지', '세탁방법/취급시 주의사항 (케어라벨참조)', '제조년월', '품질 보증기준', 'A/S 책임자와 전화번호',
     '신발일경우(굽높이 여부)', '신발일경우(굽높이 - Cm)', '표준상품군', '전시카테고리1', '전시카테고리2'];
   const kdate = s => s ? `${s.slice(5, 7)}월 ${s.slice(8, 10)}일` : '';
-  const shotText = p => [p.ip ? '☆입체컷☆' : '', ...[['add', '★추가촬영-'], ['thumb', '★메인썸네일-'], ['set', '★세트연출-'], ['neck', '☆★목라벨제거-'], ['care', '☆★케어라벨(앞/뒤)-'], ['ipadd', '★☆입체추가촬영-']]
-    .map(([k, l]) => +p.shoot[k] ? l + p.shoot[k] : '')].filter(Boolean).join(' / ');
+  const shotText = p => [SECS.some(([sc]) => shotN(p, sc, '입체')) ? '☆입체컷☆' : '',
+    ...SECS.flatMap(([sc, n]) => Object.entries(p.shot?.[sc] || {}).filter(([k, v]) => +v && k !== '입체' && k !== '일반').map(([k, v]) => `★${sc === 'loc' ? '로케 ' : ''}${k}-${v}`))].filter(Boolean).join(' / ');
   const cpNum = (list, k, v) => { const i = list.find(x => x[0] === k)[2].indexOf(v); return i >= 0 ? String(i + 1) : (v || ''); };
   function exportRow(p, i) {
     return [kdate(p.webDate), kdate(p.inDate), String(i + 1), p.memo, brandOf(p), p.style, p.name, p.code, p.material, p.color, shotText(p), '',
@@ -693,13 +718,9 @@ const DEFAULT_SETTINGS = {
     $('#main').innerHTML = `
       <div class="row"><h1>기준정보 · 데이터</h1></div>
       <div class="cols2" style="margin-top:20px">
-        <section><h2>촬영 단가 (원)</h2>
-          <div class="kv">
-            <label>입체컷 (스타일당)<input inputmode="numeric" data-price="ip" value="${P.ip}"></label>
-            <label>일반컷 (스타일당)<input inputmode="numeric" data-price="base" value="${P.base}"></label>
-            ${SHOOT.map(([k, n]) => `<label>${n} (1회)<input inputmode="numeric" data-price="${k}" value="${P[k] || ''}" placeholder="확인 필요"></label>`).join('')}
-          </div>
-          <p class="note">예전 메모의 "입체 27,000원 / 아더 17,000원"을 기본값으로 넣었어요. 일반컷 단가가 맞는지 확인해 주세요.</p>
+        <section><h2>촬영 단가 (원, 수량 1당)</h2>
+          ${SECS.map(([sc, n]) => `<h3 class="kvh">${n}</h3><div class="kv">${shotItems(sc).map(it => `<label><span>${esc(it)}${SHOT_BASE.includes(it) ? '' : ` <button type="button" class="link" data-act="delshot" data-k="${sc}|${esc(it)}" aria-label="${esc(it)} 항목 빼기">빼기</button>`}</span><input inputmode="numeric" data-sprice="${sc}|${esc(it)}" value="${shotPrice(sc, it) || ''}" placeholder="확인 필요"></label>`).join('')}</div>`).join('')}
+          <p class="note">예전 메모의 "입체 27,000원 / 아더 17,000원"을 스튜디오 입체·일반 기본값으로 넣었어요. 나머지 단가를 채워 주세요. 항목은 제품 편집 창의 "+ 항목 추가"로 늘릴 수 있어요.</p>
           <h2 style="margin-top:26px">고정 문구 (등록용 표에 붙음)</h2>
           <div class="kv"><label class="wide">품질 보증기준<input data-fixed="quality" value="${esc(settings.fixed.quality)}"></label>
             <label class="wide">A/S 책임자 · 전화<input data-fixed="as" value="${esc(settings.fixed.as)}"></label></div>
@@ -730,6 +751,7 @@ const DEFAULT_SETTINGS = {
           <div class="addrow"><input id="ncare" placeholder="새 문구"><button class="btn sm" data-act="addcare">추가</button></div>
           <div class="reflist wide" style="margin-top:10px">${[...settings.care, ...REF.care].map(c => `<div>${esc(c)}</div>`).join('')}</div></details>
       </section>`;
+    document.querySelectorAll('[data-sprice]').forEach(i => i.onchange = () => { const [sc, it] = i.dataset.sprice.split('|'); shotSettings(); settings.shot.price[sc][it] = +String(i.value).replace(/[^\d]/g, '') || 0; putSettings(); toast('단가를 바꿨어요.'); });
     document.querySelectorAll('[data-price]').forEach(i => i.onchange = () => { settings.price[i.dataset.price] = +String(i.value).replace(/[^\d]/g, '') || 0; putSettings(); toast('단가를 바꿨어요.'); });
     document.querySelectorAll('[data-fixed]').forEach(i => i.onchange = () => { settings.fixed[i.dataset.fixed] = i.value; putSettings(); toast('문구를 바꿨어요.'); });
   }
@@ -750,6 +772,24 @@ const DEFAULT_SETTINGS = {
       ${edit?.hist ? `<span style="color:var(--accent)">${histNote(edit.hist)}</span>` : ''}
       ${d.updatedBy ? `<span class="by">처음 작성 <b>${esc(d.createdBy || d.updatedBy)}</b> · 마지막 수정 <b>${esc(d.updatedBy)}</b> ${esc(whenTxt(d.updatedAt))}</span>` : ''}
       ${dups.length ? `<span class="warn">같은 스타일넘버가 ${dups.map(x => mLabel(x.month)).join(', ')}에 있어요</span>` : ''}`;
+  }
+  function shotGroup(d) {
+    return `<h3>촬영 구성 <small>항목별 수량 · 단가는 기준정보에서</small></h3>
+      ${SECS.map(([sc, n]) => `<div class="shotsec"><h4>${n}</h4><div class="g g4">${shotItems(sc).map(it => `<label class="f">${esc(it)}<input type="number" min="0" max="99" inputmode="numeric" data-shot="${sc}|${esc(it)}" value="${esc(d.shot?.[sc]?.[it] || '')}"></label>`).join('')}
+        <div class="f addshot"><span>항목 추가</span><div class="addrow"><input data-newshot="${sc}" placeholder="이름" aria-label="${n} 새 항목 이름"><button type="button" class="btn" data-act="addshot" data-sec="${sc}">+</button></div></div></div></div>`).join('')}`;
+  }
+  function shotSettings() {
+    const base = structuredClone(DEFAULT_SETTINGS.shot), c = settings.shot || {};
+    settings.shot = { items: { ...base.items, ...(c.items || {}) }, price: { studio: { ...(c.price?.studio || base.price.studio) }, loc: { ...(c.price?.loc || {}) } } };
+    return settings.shot;
+  }
+  async function addShotItem(sc) {
+    const inp = document.querySelector(`[data-newshot="${sc}"]`), v = (inp?.value || '').trim().replace(/\|/g, '');
+    if (!v) { inp?.focus(); return; }
+    shotSettings(); if (!settings.shot.items[sc].includes(v)) settings.shot.items[sc] = [...settings.shot.items[sc], v];
+    await putSettings();
+    if (edit && $('#e-shotgrp')) { $('#e-shotgrp').innerHTML = shotGroup(edit.draft); document.querySelector(`[data-shot="${sc}|${CSS.escape(v)}"]`)?.focus(); }
+    toast(`${SECS.find(x => x[0] === sc)[1]}에 "${v}" 항목을 추가했어요. 모든 제품에 생겨요.`);
   }
   function drawEdit() {
     const d = edit.draft, cs = catSug(d), dlId = 'dl-' + uid();
@@ -789,10 +829,7 @@ const DEFAULT_SETTINGS = {
           <div class="chips" id="e-chips">${colorChips(d)}</div>
           <div class="g"><label class="f" style="margin-top:10px">소재<textarea id="e-material" data-f="material" rows="2" placeholder="[겉감]면100%">${esc(d.material)}</textarea></label></div>
         </div>
-        <div class="grp"><h3>촬영 구성 <small>입체컷이 아니면 일반컷 단가로 계산해요</small></h3>
-          <label class="ck"><input type="checkbox" id="e-ip" data-f="ip" ${d.ip ? 'checked' : ''}>입체컷</label>
-          <div class="g g3" style="margin-top:6px">${SHOOT.map(([k, n]) => `<label class="f">${n} (횟수)<input type="number" min="0" max="20" id="e-shoot-${k}" data-shoot="${k}" value="${esc(d.shoot[k] || '')}"></label>`).join('')}</div>
-        </div>
+        <div class="grp" id="e-shotgrp">${shotGroup(d)}</div>
         <div class="grp"><h3>체크포인트</h3>
           ${CP.map(([k, l, o]) => segRow('cp', k, l, o, d.cp[k])).join('')}
           <details style="margin:10px 0 8px"><summary style="cursor:pointer;font-size:13.5px;color:var(--muted)">신발일 때</summary>
@@ -835,6 +872,7 @@ const DEFAULT_SETTINGS = {
     f.addEventListener('input', onEditInput);
     f.addEventListener('change', onEditInput);
     f.addEventListener('submit', e => e.preventDefault());
+    f.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.newshot) { e.preventDefault(); addShotItem(e.target.dataset.newshot); } });
     $('#e-brandsel').addEventListener('change', e => pickBrand(e.target.value));
     $('#e-addcolor').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addColor(e.target.value); e.target.value = ''; } });
     $('#e-addcolor').addEventListener('change', e => { if (REF.colors.includes(e.target.value)) { addColor(e.target.value); e.target.value = ''; } });
@@ -902,7 +940,7 @@ const DEFAULT_SETTINGS = {
     if (t.id === 'e-brandsel' || t.id === 'e-nbcode' || t.id === 'e-nbname') return;
     if (t.dataset.f) { const k = t.dataset.f; d[k] = t.type === 'checkbox' ? t.checked : (k === 'style' ? t.value.toUpperCase().trim() : t.value);
       if (k === 'style') { d.brand = ''; const sel = $('#e-brandsel'); if (sel && (sel.value || '') !== prefixOf(d)) sel.innerHTML = brandOptions(d); } }
-    else if (t.dataset.shoot) d.shoot[t.dataset.shoot] = t.value === '' ? '' : Math.max(0, +t.value || 0);
+    else if (t.dataset.shot) { const [sc, it] = t.dataset.shot.split('|'); d.shot = { studio: { ...(d.shot?.studio || {}) }, loc: { ...(d.shot?.loc || {}) } }; if (t.value === '' || !+t.value) delete d.shot[sc][it]; else d.shot[sc][it] = Math.max(0, Math.round(+t.value)); }
     else if (t.dataset.size) d.size[t.dataset.size] = t.value;
     else if (t.dataset.meas) d.size.m[t.dataset.meas] = t.value.trim();
     else return;
@@ -1095,6 +1133,8 @@ const DEFAULT_SETTINGS = {
         toast(had ? `${c} 이름을 ${n}(으)로 바꿨어요.` : `${n} (${c}) 브랜드를 등록했어요.`); break; }
       case 'cancelbrand': $('#e-newbrand').hidden = true; $('#e-brandsel').innerHTML = brandOptions(edit.draft); break;
       case 'addbrand': { const c = $('#nbcode').value.trim().toUpperCase(), n = $('#nbname').value.trim(); if (!c || !n) { toast('코드와 이름을 넣어 주세요.'); break; } settings.brands[c] = n; await putSettings(); render(); toast(`${c} = ${n}`); break; }
+      case 'addshot': addShotItem(t.dataset.sec); break;
+      case 'delshot': { const [sc, it] = t.dataset.k.split('|'); shotSettings(); settings.shot.items[sc] = settings.shot.items[sc].filter(x => x !== it); await putSettings(); render(); toast(`"${it}" 항목을 뺐어요. 이미 넣은 수량은 그대로 남아요.`); break; }
       case 'addcare': { const v = $('#ncare').value.trim(); if (!v) break; settings.care = [v, ...settings.care.filter(x => x !== v)]; await putSettings(); render(); break; }
     }
   });
