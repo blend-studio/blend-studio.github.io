@@ -1,2 +1,19 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://withon.kr; script-src 'self' https://withon.kr; style-src 'self' https://withon.kr; img-src 'self' https://withon.kr data: blob:; media-src https://withon.kr blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><title>BLEND STUDIO</title><meta name="description" content="BLEND STUDIO — Photo, Film & Design"><link rel="stylesheet" href="/bridge.css"><script src="/bridge.js" defer></script></head><body><main class="loading" role="status"><p>BLEND STUDIO</p><p>작업을 불러오는 중입니다.</p></main><noscript>홈페이지를 보려면 JavaScript를 켜주세요. <a href="https://withon.kr/blend/">사이트 열기</a></noscript></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLEND STUDIO</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#888;font:13px/1.5 -apple-system,Helvetica,Arial,sans-serif}#l{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);letter-spacing:.08em}</style>
+</head>
+<body>
+<p id="l">BLEND STUDIO</p>
+<script>
+// BLEND STUDIO 홈페이지 본문은 NAS(onpix.withon.kr/blend/)에서 불러옵니다.
+fetch('https://onpix.withon.kr/blend/', {cache: 'no-cache'})
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(function (h) { document.open(); document.write(h); document.close(); })
+  .catch(function () { document.getElementById('l').textContent = 'BLEND STUDIO — please try again in a moment.'; });
+</script>
+</body>
+</html>
