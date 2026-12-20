@@ -581,14 +581,15 @@ const DEFAULT_SETTINGS = {
         <div class="col c-done"><div class="col-h"><b>${mLabel(view.month)} 완료</b><span>${doneM.length}</span></div>
           <div class="done-list">${doneM.sort((a, b) => (b.webDate || '').localeCompare(a.webDate || '')).slice(0, 8).map(p => `<div data-open="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><b style="font-weight:400">${esc(p.name || p.style)}</b><span class="num">${md(p.webDate)}</span></div>`).join('') || '<div><span>아직 없어요</span></div>'}</div></div>
       </div>`}
-      ${activity.length ? `<section class="sec"><div class="row"><h2>최근 변경</h2><span class="note" style="margin:0">누가 언제 무엇을 바꿨는지 · 최근 ${Math.min(activity.length, 12)}건</span></div>
-        <ul class="act">${activity.slice(0, 12).map(a => `<li${a.id && products.has(a.id) ? ` data-open="${esc(a.id)}"` : ''}><span class="t">${esc(whenTxt(a.t))}</span><span class="w">${esc(a.who)}</span><span class="a${a.act === '삭제' ? ' del' : ''}">${esc(a.act)}</span><span class="p">${esc([a.style, a.name].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></section>` : ''}
       <section class="sec">
         <div class="row"><h2>${y}년 월별 제품 수</h2><span class="spacer"></span><span class="legend"><span><i style="background:var(--fg);opacity:.8"></i>완료</span><span><i style="background:var(--accent)"></i>진행 중 · 보류</span></span></div>
         <div class="bars">${cnt.map(c => `<button class="bar${c.m === view.month ? ' on' : ''}" data-month="${c.m}" aria-label="${mLabel(c.m)} ${c.a + c.d}개">
           <span class="v">${c.a + c.d || ''}</span><span class="c"><i class="a" style="height:${c.a / max * 100}%"></i><i class="d" style="height:${c.d / max * 100}%"></i></span><span class="m">${mLabel(c.m)}</span></button>`).join('')}</div>
         <p class="note">막대를 누르면 그 달로 바뀌어요.</p>
-      </section>`;
+      </section>
+      ${activity.length ? (() => { const g = []; for (const a of activity) { const l = g[g.length - 1]; if (l && !a.id && !l.id && l.who === a.who && l.act === a.act && l.t.slice(0, 10) === a.t.slice(0, 10)) l.n++; else g.push({ ...a, n: 1 }); }
+        return `<section class="sec"><div class="row"><h2>최근 변경</h2><span class="note" style="margin:0">누가 언제 무엇을 바꿨는지</span></div>
+        <ul class="act">${g.slice(0, 12).map(a => `<li${a.id && products.has(a.id) ? ` data-open="${esc(a.id)}"` : ''}><span class="t">${esc(whenTxt(a.t))}</span><span class="w">${esc(a.who)}</span><span class="a${a.act === '삭제' ? ' del' : ''}">${esc(a.act)}${a.n > 1 ? ` ${a.n}번` : ''}</span><span class="p">${esc([a.style, a.name].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></section>`; })() : ''}`;
   }
 
   /* ---------- 화면: 제품 리스트 ---------- */
