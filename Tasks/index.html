@@ -591,7 +591,13 @@ const DEFAULT_SETTINGS = {
   }
 
   /* ---------- 계산 ---------- */
-  const brandOf = p => { const c = (p.style || '').slice(0, 2).toUpperCase(); return p.brand || settings.brands[c] || REF.brands[c] || ''; };
+  // 에고이스트는 코드 둘째 글자가 연도: ES 26년, ET 27년, EU 28년 … EZ 33년
+  const egoYear = c => /^E[S-Z]$/.test(c) ? 26 + c.charCodeAt(1) - 83 : 0;
+  const brandName = c => settings.brands[c] || REF.brands[c] || (egoYear(c) ? '에고이스트' : '');
+  const egoBrands = () => Object.fromEntries([...'STUVWXYZ'].map(l => 'E' + l).filter(c => 2000 + egoYear(c) <= Math.max(2027, new Date().getFullYear() + 1)).map(c => [c, '에고이스트']));
+  const allBrands = () => ({ ...egoBrands(), ...REF.brands, ...settings.brands });
+  const yearOf = p => { const y = egoYear((p.style || '').slice(0, 2).toUpperCase()); return y ? `${y}년` : ''; };
+  const brandOf = p => { const c = (p.style || '').slice(0, 2).toUpperCase(); return p.brand || brandName(c); };
   const itemOf = p => REF.items[(p.style || '').slice(2, 4).toUpperCase()] || '';
   const catSug = p => REF.cats[(p.style || '').slice(0, 4).toUpperCase()] || null;
   const colorsOf = p => (p.color || '').split('/').map(s => s.trim()).filter(Boolean);
@@ -765,7 +771,7 @@ const DEFAULT_SETTINGS = {
           <td class="cb"><input type="checkbox" data-sel="${esc(p.id)}" ${view.sel.has(p.id) ? 'checked' : ''} aria-label="선택"></td>
           <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}${openIss(p).length ? ` <span class="tag iss">${openIss(p).length}</span>` : ''}</td>
           <td><span class="due ${st}">${esc(dueLabel(p))}</span></td>
-          <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${p.line ? ` · ${esc(p.line)}` : ''}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
+          <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${yearOf(p) ? ` ${yearOf(p)}` : ''}${p.line ? ` · ${esc(p.line)}` : ''}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
           <td class="nm">${esc(p.name)}<span>${esc(p.type !== '신규' ? p.type : '')}${p.type !== '신규' && itemOf(p) ? ' · ' : ''}${esc(itemOf(p))}</span></td>
           <td class="hide-m">${esc(colorsOf(p).map(c => c.replace(/^\d{2}\s+/, '')).join(', '))}</td>
           <td class="hide-m shotc">${shotShort(p).map(esc).join('<br>')}</td>
@@ -853,7 +859,7 @@ const DEFAULT_SETTINGS = {
   /* ---------- 화면: 기준정보 · 데이터 ---------- */
   function renderSettings() {
     const P = settings.price, demoN = all().filter(p => p.demo).length, exN = all().filter(p => /^ex\d$/.test(p.id)).length;
-    const brandRows = Object.entries({ ...REF.brands, ...settings.brands }).sort((a, b) => a[0].localeCompare(b[0]));
+    const brandRows = Object.entries(allBrands()).sort((a, b) => a[0].localeCompare(b[0]));
     $('#main').innerHTML = `
       <div class="row"><h1>기준정보 · 데이터</h1></div>
       <div class="cols2" style="margin-top:20px">
@@ -885,7 +891,7 @@ const DEFAULT_SETTINGS = {
       <section class="sec"><h2>참고 표</h2><p class="note">스타일넘버 앞 2자리 = 브랜드, 3~4번째 자리 = 아이템, 앞 4자리 = 카테고리 추천이에요. 평소에는 열 일이 없어요.</p>
         <details class="ref"><summary>브랜드 코드 <small>${brandRows.length}개 · 새 브랜드 등록 · 이름 바꾸기</small></summary>
           <div class="addrow"><input id="nbcode" placeholder="코드 (예: AB)" maxlength="3"><input id="nbname" placeholder="브랜드 이름"><button class="btn sm" data-act="addbrand">추가 · 바꾸기</button></div>
-          <div class="reflist" style="margin-top:10px">${brandRows.map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}${settings.brands[c] ? ' <button class="link" data-delbrand="' + esc(c) + '" style="padding:0;font-size:12px">되돌리기</button>' : ''}</div>`).join('')}</div></details>
+          <div class="reflist" style="margin-top:10px">${brandRows.map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}${egoYear(c) ? ` ${egoYear(c)}년` : ''}${settings.brands[c] ? ' <button class="link" data-delbrand="' + esc(c) + '" style="padding:0;font-size:12px">되돌리기</button>' : ''}</div>`).join('')}</div></details>
         <details class="ref"><summary>아이템 코드 <small>${Object.keys(REF.items).length}개</small></summary>
           <div class="reflist">${Object.entries(REF.items).map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}</div>`).join('')}</div></details>
         <details class="ref"><summary>컬러차트 <small>${REF.colors.length}색</small></summary>
@@ -911,7 +917,7 @@ const DEFAULT_SETTINGS = {
   const segRow = (grp, k, label, opts, val) => `<div class="cprow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(o => `<button type="button" data-seg="${grp}.${k}" data-v="${esc(o)}" aria-pressed="${val === o}">${esc(o)}</button>`).join('')}</div></div>`;
   function autoLine(d) {
     const dups = dupsOf(d), cs = catSug(d);
-    return `<span>브랜드 <b>${esc(brandOf(d) || '—')}</b></span><span>아이템 <b>${esc(itemOf(d) || '—')}</b></span>
+    return `<span>브랜드 <b>${esc(brandOf(d) || '—')}${yearOf(d) ? ` ${yearOf(d)}` : ''}</b></span><span>아이템 <b>${esc(itemOf(d) || '—')}</b></span>
       <span>컬러 <b>${colorsOf(d).length}</b></span><span>촬영비 <b class="num">${won(fee(d))}원</b></span>
       ${edit?.hist ? `<span style="color:var(--accent)">${histNote(edit.hist)}</span>` : ''}
       ${d.updatedBy ? `<span class="by">처음 작성 <b>${esc(d.createdBy || d.updatedBy)}</b> · 마지막 수정 <b>${esc(d.updatedBy)}</b> ${esc(whenTxt(d.updatedAt))}</span>` : ''}
@@ -1056,7 +1062,7 @@ const DEFAULT_SETTINGS = {
     $('#e-addcolor').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addColor(e.target.value); e.target.value = ''; } });
     $('#e-addcolor').addEventListener('change', e => { if (REF.colors.includes(e.target.value)) { addColor(e.target.value); e.target.value = ''; } });
   }
-  const brandList = () => Object.entries({ ...REF.brands, ...settings.brands }).sort((a, b) => a[1].replace(/^KDR_|^LX_/, '').localeCompare(b[1].replace(/^KDR_|^LX_/, ''), 'ko'));
+  const brandList = () => Object.entries(allBrands()).sort((a, b) => a[1].replace(/^KDR_|^LX_/, '').localeCompare(b[1].replace(/^KDR_|^LX_/, ''), 'ko'));
   const prefixOf = d => (d.style || '').slice(0, 2).toUpperCase();
   function lineOptions(d) {
     const b = brandOf(d); if (!b) return `<option value="">브랜드 먼저 고르기</option>`;
@@ -1074,13 +1080,15 @@ const DEFAULT_SETTINGS = {
   function brandOptions(d) {
     const cur = prefixOf(d), list = brandList(), known = list.some(([c]) => c === cur);
     return `<option value="">브랜드 고르기</option>${!known && cur.length === 2 ? `<option value="" selected>코드 ${esc(cur)} (등록 안 됨)</option>` : ''}
-      ${list.map(([c, n]) => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(n)} · ${esc(c)}</option>`).join('')}<option value="__new">+ 새 브랜드 등록…</option>`;
+      ${list.map(([c, n]) => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(n)} · ${esc(c)}${egoYear(c) ? ` (${egoYear(c)}년)` : ''}</option>`).join('')}<option value="__new">+ 새 브랜드 등록…</option>`;
   }
   const HIST = ['origin', 'wash'];
   const stamp = p => p.createdAt || p.updated || p.created || '';
+  const histKey = c => egoYear(c) ? 'E*' : c;
   function lastOfBrand(code, exceptId) {
-    return all().filter(p => p.id !== exceptId && !p.demo && prefixOf(p) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0]
-      || all().filter(p => p.id !== exceptId && prefixOf(p) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
+    code = histKey(code);
+    return all().filter(p => p.id !== exceptId && !p.demo && histKey(prefixOf(p)) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0]
+      || all().filter(p => p.id !== exceptId && histKey(prefixOf(p)) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
   }
   function lastBrand() {
     let c = ''; try { c = localStorage.getItem('pl-lastbrand') || ''; } catch {}
@@ -1217,7 +1225,7 @@ const DEFAULT_SETTINGS = {
       const act = fresh.length ? (target ? 'merge' : same.length ? 'color' : 'new') : upd.length ? 'upd' : 'dup';
       return { style, recs, fresh, upd, target, act, had };
     });
-    const unknown = [...new Set(items.map(x => x.style.slice(0, 2)))].filter(c => !settings.brands[c] && !REF.brands[c]);
+    const unknown = [...new Set(items.map(x => x.style.slice(0, 2)))].filter(c => !brandName(c));
     return { items, bad: [...f.bad, ...t.bad], unknown };
   }
   const recvGuess = n => n.normalize('NFC').replace(/(\.(xlsx|csv|txt))+$/i, '').replace(/TalkFile|수납|확인|입고|바코드|리스트|목록|파일|[\d_().-]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1466,7 +1474,7 @@ const DEFAULT_SETTINGS = {
       case 'copytsv': case 'copytsv2': { const { l } = exportList(), rows = l.map(exportRow); copyText(tsv(d.act === 'copytsv' ? [EXPORT_HEAD, ...rows] : rows), `${rows.length}줄을 복사했어요. 엑셀 A열에 붙여 넣으세요.`); break; }
       case 'regbrand': { const c = $('#e-nbcode').value.trim().toUpperCase(), n = $('#e-nbname').value.trim();
         if (!/^[A-Z0-9]{2,3}$/.test(c) || !n) { toast('코드(영문 2자리)와 이름을 넣어 주세요.'); break; }
-        const had = REF.brands[c] || settings.brands[c]; settings.brands[c] = n; await putSettings();
+        const had = brandName(c); settings.brands[c] = n; await putSettings();
         $('#e-newbrand').hidden = true; $('#e-nbname').value = ''; pickBrand(c); $('#e-brandsel').innerHTML = brandOptions(edit.draft);
         toast(had ? `${c} 이름을 ${n}(으)로 바꿨어요.` : `${n} (${c}) 브랜드를 등록했어요.`); break; }
       case 'cancelbrand': $('#e-newbrand').hidden = true; $('#e-brandsel').innerHTML = brandOptions(edit.draft); break;
