@@ -591,12 +591,12 @@ const DEFAULT_SETTINGS = {
   }
 
   /* ---------- 계산 ---------- */
-  // 에고이스트는 코드 둘째 글자가 연도: ES 26년, ET 27년, EU 28년 … EZ 33년
-  const egoYear = c => /^E[S-Z]$/.test(c) ? 26 + c.charCodeAt(1) - 83 : 0;
-  const brandName = c => settings.brands[c] || REF.brands[c] || (egoYear(c) ? '에고이스트' : '');
-  const egoBrands = () => Object.fromEntries([...'STUVWXYZ'].map(l => 'E' + l).filter(c => 2000 + egoYear(c) <= Math.max(2027, new Date().getFullYear() + 1)).map(c => [c, '에고이스트']));
-  const allBrands = () => ({ ...egoBrands(), ...REF.brands, ...settings.brands });
-  const yearOf = p => { const y = egoYear((p.style || '').slice(0, 2).toUpperCase()); return y ? `${y}년` : ''; };
+  // 에고이스트는 앞 글자 E 하나가 브랜드 코드. 따로 등록된 EN · ED 같은 두 글자 코드가 먼저
+  const EGO = '에고이스트';
+  const isEgo = c => /^E/.test(c) && (settings.brands[c] || REF.brands[c] || EGO) === EGO;
+  const brandKey = c => isEgo(c) ? 'E' : c;
+  const brandName = c => settings.brands[c] || REF.brands[c] || (isEgo(c) ? EGO : '');
+  const allBrands = () => ({ E: EGO, ...Object.fromEntries(Object.entries({ ...REF.brands, ...settings.brands }).filter(([c]) => c === 'E' || !isEgo(c))) });
   const brandOf = p => { const c = (p.style || '').slice(0, 2).toUpperCase(); return p.brand || brandName(c); };
   const itemOf = p => REF.items[(p.style || '').slice(2, 4).toUpperCase()] || '';
   const catSug = p => REF.cats[(p.style || '').slice(0, 4).toUpperCase()] || null;
@@ -771,7 +771,7 @@ const DEFAULT_SETTINGS = {
           <td class="cb"><input type="checkbox" data-sel="${esc(p.id)}" ${view.sel.has(p.id) ? 'checked' : ''} aria-label="선택"></td>
           <td><span class="tag s-${esc(p.status)}">${esc(p.status)}</span>${p.urgent ? ' <span class="tag urg">급</span>' : ''}${openIss(p).length ? ` <span class="tag iss">${openIss(p).length}</span>` : ''}</td>
           <td><span class="due ${st}">${esc(dueLabel(p))}</span></td>
-          <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${yearOf(p) ? ` ${yearOf(p)}` : ''}${p.line ? ` · ${esc(p.line)}` : ''}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
+          <td class="sty"><b>${esc(p.style || '—')}</b><span>${esc(brandOf(p))}${p.line ? ` · ${esc(p.line)}` : ''}${d ? ' · <span class="tag dup">중복</span>' : ''}${p.demo ? ' · <span class="tag demo">예시</span>' : ''}</span></td>
           <td class="nm">${esc(p.name)}<span>${esc(p.type !== '신규' ? p.type : '')}${p.type !== '신규' && itemOf(p) ? ' · ' : ''}${esc(itemOf(p))}</span></td>
           <td class="hide-m">${esc(colorsOf(p).map(c => c.replace(/^\d{2}\s+/, '')).join(', '))}</td>
           <td class="hide-m shotc">${shotShort(p).map(esc).join('<br>')}</td>
@@ -891,7 +891,7 @@ const DEFAULT_SETTINGS = {
       <section class="sec"><h2>참고 표</h2><p class="note">스타일넘버 앞 2자리 = 브랜드, 3~4번째 자리 = 아이템, 앞 4자리 = 카테고리 추천이에요. 평소에는 열 일이 없어요.</p>
         <details class="ref"><summary>브랜드 코드 <small>${brandRows.length}개 · 새 브랜드 등록 · 이름 바꾸기</small></summary>
           <div class="addrow"><input id="nbcode" placeholder="코드 (예: AB)" maxlength="3"><input id="nbname" placeholder="브랜드 이름"><button class="btn sm" data-act="addbrand">추가 · 바꾸기</button></div>
-          <div class="reflist" style="margin-top:10px">${brandRows.map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}${egoYear(c) ? ` ${egoYear(c)}년` : ''}${settings.brands[c] ? ' <button class="link" data-delbrand="' + esc(c) + '" style="padding:0;font-size:12px">되돌리기</button>' : ''}</div>`).join('')}</div></details>
+          <div class="reflist" style="margin-top:10px">${brandRows.map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}${settings.brands[c] ? ' <button class="link" data-delbrand="' + esc(c) + '" style="padding:0;font-size:12px">되돌리기</button>' : ''}</div>`).join('')}</div></details>
         <details class="ref"><summary>아이템 코드 <small>${Object.keys(REF.items).length}개</small></summary>
           <div class="reflist">${Object.entries(REF.items).map(([c, n]) => `<div><b>${esc(c)}</b>${esc(n)}</div>`).join('')}</div></details>
         <details class="ref"><summary>컬러차트 <small>${REF.colors.length}색</small></summary>
@@ -917,7 +917,7 @@ const DEFAULT_SETTINGS = {
   const segRow = (grp, k, label, opts, val) => `<div class="cprow"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(o => `<button type="button" data-seg="${grp}.${k}" data-v="${esc(o)}" aria-pressed="${val === o}">${esc(o)}</button>`).join('')}</div></div>`;
   function autoLine(d) {
     const dups = dupsOf(d), cs = catSug(d);
-    return `<span>브랜드 <b>${esc(brandOf(d) || '—')}${yearOf(d) ? ` ${yearOf(d)}` : ''}</b></span><span>아이템 <b>${esc(itemOf(d) || '—')}</b></span>
+    return `<span>브랜드 <b>${esc(brandOf(d) || '—')}</b></span><span>아이템 <b>${esc(itemOf(d) || '—')}</b></span>
       <span>컬러 <b>${colorsOf(d).length}</b></span><span>촬영비 <b class="num">${won(fee(d))}원</b></span>
       ${edit?.hist ? `<span style="color:var(--accent)">${histNote(edit.hist)}</span>` : ''}
       ${d.updatedBy ? `<span class="by">처음 작성 <b>${esc(d.createdBy || d.updatedBy)}</b> · 마지막 수정 <b>${esc(d.updatedBy)}</b> ${esc(whenTxt(d.updatedAt))}</span>` : ''}
@@ -1078,23 +1078,22 @@ const DEFAULT_SETTINGS = {
     toast(`${b}에 "${v}" 라인을 추가했어요.`);
   }
   function brandOptions(d) {
-    const cur = prefixOf(d), list = brandList(), known = list.some(([c]) => c === cur);
+    const cur = brandKey(prefixOf(d)), list = brandList(), known = list.some(([c]) => c === cur);
     return `<option value="">브랜드 고르기</option>${!known && cur.length === 2 ? `<option value="" selected>코드 ${esc(cur)} (등록 안 됨)</option>` : ''}
-      ${list.map(([c, n]) => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(n)} · ${esc(c)}${egoYear(c) ? ` (${egoYear(c)}년)` : ''}</option>`).join('')}<option value="__new">+ 새 브랜드 등록…</option>`;
+      ${list.map(([c, n]) => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(n)} · ${esc(c)}</option>`).join('')}<option value="__new">+ 새 브랜드 등록…</option>`;
   }
   const HIST = ['origin', 'wash'];
   const stamp = p => p.createdAt || p.updated || p.created || '';
-  const histKey = c => egoYear(c) ? 'E*' : c;
   function lastOfBrand(code, exceptId) {
-    code = histKey(code);
-    return all().filter(p => p.id !== exceptId && !p.demo && histKey(prefixOf(p)) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0]
-      || all().filter(p => p.id !== exceptId && histKey(prefixOf(p)) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
+    code = brandKey(code);
+    return all().filter(p => p.id !== exceptId && !p.demo && brandKey(prefixOf(p)) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0]
+      || all().filter(p => p.id !== exceptId && brandKey(prefixOf(p)) === code).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
   }
   function lastBrand() {
     let c = ''; try { c = localStorage.getItem('pl-lastbrand') || ''; } catch {}
-    if (c) return c;
+    if (c) return brandKey(c);
     const p = all().filter(x => x.style).sort((a, b) => stamp(b).localeCompare(stamp(a)))[0];
-    return p ? prefixOf(p) : '';
+    return p ? brandKey(prefixOf(p)) : '';
   }
   // 같은 브랜드의 지난 제품에서 원산지 · 세탁방법 · 기준사이즈를 빈칸에만 채움
   function applyHistory(d, code) {
@@ -1112,9 +1111,9 @@ const DEFAULT_SETTINGS = {
   }
   function pickBrand(code) {
     const d = edit.draft, st = d.style || '';
-    if (code === '__new') { $('#e-newbrand').hidden = false; $('#e-nbcode').value = prefixOf(d).length === 2 && !brandList().some(([c]) => c === prefixOf(d)) ? prefixOf(d) : ''; $('#e-nbcode').focus(); return; }
+    if (code === '__new') { $('#e-newbrand').hidden = false; $('#e-nbcode').value = prefixOf(d).length === 2 && !brandName(prefixOf(d)) ? prefixOf(d) : ''; $('#e-nbcode').focus(); return; }
     $('#e-newbrand').hidden = true;
-    if (!code) return;
+    if (!code || (code === 'E' && isEgo(prefixOf(d)))) return;
     d.brand = '';
     d.style = st.length >= 2 && /^[A-Z]{2}/.test(st) ? code + st.slice(2) : code + st.replace(/^[A-Z]{0,1}/, '');
     const el = $('#e-style'); el.value = d.style; el.focus(); el.setSelectionRange(d.style.length, d.style.length);
@@ -1140,7 +1139,7 @@ const DEFAULT_SETTINGS = {
     const t = e.target, d = edit.draft;
     if (t.id === 'e-brandsel' || t.id === 'e-nbcode' || t.id === 'e-nbname' || t.id === 'e-linesel' || t.id === 'e-nlname') return;
     if (t.dataset.f) { const k = t.dataset.f; d[k] = t.type === 'checkbox' ? t.checked : (k === 'style' ? t.value.toUpperCase().trim() : t.value);
-      if (k === 'style') { d.brand = ''; const sel = $('#e-brandsel'); if (sel && (sel.value || '') !== prefixOf(d)) sel.innerHTML = brandOptions(d); } }
+      if (k === 'style') { d.brand = ''; const sel = $('#e-brandsel'); if (sel && (sel.value || '') !== brandKey(prefixOf(d))) sel.innerHTML = brandOptions(d); } }
     else if (t.dataset.recv) { const [i, k] = t.dataset.recv.split('|'); d.recv[+i][k] = t.value; }
     else if (t.dataset.shot) { const [sc, it] = t.dataset.shot.split('|'); d.shot = { studio: { ...(d.shot?.studio || {}) }, loc: { ...(d.shot?.loc || {}) } }; if (t.value === '' || !+t.value) delete d.shot[sc][it]; else d.shot[sc][it] = Math.max(0, Math.round(+t.value)); }
     else if (t.dataset.size) d.size[t.dataset.size] = t.value;
@@ -1155,7 +1154,7 @@ const DEFAULT_SETTINGS = {
     if (DONE.includes(d.status) && !d.webDate) d.webDate = today();
     const prev = products.get(d.id) ? structuredClone(products.get(d.id)) : null;
     if (!d.createdAt) d.createdAt = new Date().toISOString();
-    if (edit.isNew && prefixOf(d).length === 2) { try { localStorage.setItem('pl-lastbrand', prefixOf(d)); } catch {} }
+    if (edit.isNew && prefixOf(d).length === 2) { try { localStorage.setItem('pl-lastbrand', brandKey(prefixOf(d))); } catch {} }
     await putProduct(d); closeDlg(); render();
     toast(edit?.isNew === false || prev ? '저장했어요.' : '추가했어요.', prev ? () => putProduct(prev).then(render) : () => dropProduct(d.id).then(render));
   }
