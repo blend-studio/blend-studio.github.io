@@ -228,6 +228,15 @@ details.ref summary small { color: var(--muted); margin-left: 6px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shotsec { margin-top: 10px; }
+.rdrop { display: grid; gap: 4px; justify-items: center; padding: 22px 14px; border: 1px dashed var(--muted); cursor: pointer; text-align: center; position: relative; }
+.rdrop:hover, .rdrop:focus-within { border-color: var(--accent); }
+.rdrop input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.rdrop b { font-weight: 500; overflow-wrap: anywhere; }
+.rdrop span { font-size: 12.5px; color: var(--muted); }
+.note.warn { color: var(--danger); overflow-wrap: anywhere; }
+.rtab th, .rtab td { text-align: left; white-space: nowrap; }
+.rtab tr.off td { color: var(--faint); }
+.rtab input { min-height: 34px; min-width: 90px; }
 .row h1 + .bsel { margin-left: 14px; }
 .bsel + .lsel { margin-left: 6px; }
 .lstat th, .lstat td { text-align: center; }
@@ -462,7 +471,7 @@ const DEFAULT_SETTINGS = {
     const st = {}; if ('ip' in p || p.shoot) { st[p.ip ? '입체' : '일반'] = 1; if (+p.shoot?.care) st['케어라벨'] = +p.shoot.care; }
     return { studio: st, loc: {} };
   };
-  const norm = p => { const b = blank(); return { ...b, ...p, issues: (p.issues || []).map(x => ({ ...x })), shot: migShot(p), shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
+  const norm = p => { const b = blank(); return { ...b, ...p, issues: (p.issues || []).map(x => ({ ...x })), recv: (p.recv || []).map(x => ({ ...x })), shot: migShot(p), shoot: { ...(p.shoot || {}) }, cp: { ...(p.cp || {}) }, shoe: { ...(p.shoe || {}) }, size: { base: '', m: {}, raw: '', ...(p.size || {}), m: { ...(p.size?.m || {}) } } }; };
   const EXAMPLES = () => {
     const m = thisMonth(), t = today(), add = n => { const d = parseD(t); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     return [
@@ -586,7 +595,7 @@ const DEFAULT_SETTINGS = {
   const itemOf = p => REF.items[(p.style || '').slice(2, 4).toUpperCase()] || '';
   const catSug = p => REF.cats[(p.style || '').slice(0, 4).toUpperCase()] || null;
   const colorsOf = p => (p.color || '').split('/').map(s => s.trim()).filter(Boolean);
-  const colorKnown = c => REF.colors.some(x => x.toUpperCase() === c.toUpperCase()) || REF.colors.some(x => x.slice(3).toUpperCase() === c.toUpperCase());
+  const colorKnown = c => /^[A-Z]{2}$/.test(c) || REF.colors.some(x => x.toUpperCase() === c.toUpperCase()) || REF.colors.some(x => x.slice(3).toUpperCase() === c.toUpperCase());
   const dupsOf = p => p.style ? [...products.values()].filter(x => x.id !== p.id && x.style && x.style.toUpperCase() === p.style.toUpperCase()) : [];
   const shotItems = sec => settings.shot?.items?.[sec] || SHOT_BASE;
   const shotPrice = (sec, it) => +(settings.shot?.price?.[sec]?.[it]) || 0;
@@ -661,7 +670,7 @@ const DEFAULT_SETTINGS = {
     const cnt = months.map(m => { const l = inMonth(m); return { m, d: l.filter(p => DONE.includes(p.status)).length, a: l.filter(p => !DONE.includes(p.status)).length }; });
     const max = Math.max(1, ...cnt.map(c => c.a + c.d));
     $('#main').innerHTML = `
-      <div class="row"><h1>작업 현황</h1>${brandSel()}<span class="spacer"></span>${hmodeSeg()}${monthStep()}<button class="btn primary" data-act="new">+ 제품 추가</button></div>
+      <div class="row"><h1>작업 현황</h1>${brandSel()}<span class="spacer"></span>${hmodeSeg()}${monthStep()}<button class="btn" data-act="recv">입고 파일 넣기</button><button class="btn primary" data-act="new">+ 제품 추가</button></div>
       <div class="kpis">
         <div class="kpi"><span>${lab} 제품</span><b>${ms.length}</b><small>컬러 ${colors}개</small></div>
         <div class="kpi"><span>${lab} 완료</span><b>${doneM.length}</b><small>등록완료 · 메일전송</small></div>
@@ -734,7 +743,7 @@ const DEFAULT_SETTINGS = {
     const selN = [...view.sel].filter(id => products.has(id)).length;
     $('#main').innerHTML = `
       <div class="row"><h1>제품 리스트</h1><span class="spacer"></span>
-        <button class="btn" data-act="paste">엑셀에서 붙여넣기</button><button class="btn primary" data-act="new">+ 제품 추가</button></div>
+        <button class="btn" data-act="recv">입고 파일 넣기</button><button class="btn" data-act="paste">엑셀에서 붙여넣기</button><button class="btn primary" data-act="new">+ 제품 추가</button></div>
       <div class="mchips" role="group" aria-label="작업월">
         <span class="mstep"><button class="btn sm" data-act="yprev" aria-label="이전 해">‹</button><b style="min-width:58px;font-size:15px">${y}</b><button class="btn sm" data-act="ynext" aria-label="다음 해">›</button></span>
         ${months.map(m => { const n = inMonth(m).length; return `<button class="fchip" data-month="${m}" aria-pressed="${view.month === m}">${mLabel(m)} <small>${n || ''}</small></button>`; }).join('')}
@@ -988,6 +997,10 @@ const DEFAULT_SETTINGS = {
           <div class="chips" id="e-chips">${colorChips(d)}</div>
           <div class="g"><label class="f" style="margin-top:10px">소재<textarea id="e-material" data-f="material" rows="2" placeholder="[겉감]면100%">${esc(d.material)}</textarea></label></div>
         </div>
+        ${d.recv?.length ? `<div class="grp"><h3>입고 바코드 <small>${d.recv.length}종 · ${d.recv.reduce((a, x) => a + (x.qty || 1), 0)}장</small></h3>
+          <div class="scroll"><table class="tbl rtab"><tr><th>바코드</th><th>컬러</th><th>사이즈</th><th>수량</th><th>택유무</th><th>비고</th><th>입고</th></tr>
+          ${d.recv.map((x, i) => `<tr><td>${esc(x.bc)}</td><td>${esc(x.color)}</td><td>${esc(x.size)}</td><td>${x.qty || 1}</td>
+            <td><input data-recv="${i}|tag" value="${esc(x.tag || '')}" aria-label="${esc(x.bc)} 택유무"></td><td><input data-recv="${i}|note" value="${esc(x.note || '')}" aria-label="${esc(x.bc)} 비고"></td><td>${esc(md(x.date))} ${esc(x.by || '')}</td></tr>`).join('')}</table></div></div>` : ''}
         <div class="grp" id="e-shotgrp">${shotGroup(d)}</div>
         <div class="grp"><h3>체크포인트</h3>
           ${CP.map(([k, l, o]) => segRow('cp', k, l, o, d.cp[k])).join('')}
@@ -1120,6 +1133,7 @@ const DEFAULT_SETTINGS = {
     if (t.id === 'e-brandsel' || t.id === 'e-nbcode' || t.id === 'e-nbname' || t.id === 'e-linesel' || t.id === 'e-nlname') return;
     if (t.dataset.f) { const k = t.dataset.f; d[k] = t.type === 'checkbox' ? t.checked : (k === 'style' ? t.value.toUpperCase().trim() : t.value);
       if (k === 'style') { d.brand = ''; const sel = $('#e-brandsel'); if (sel && (sel.value || '') !== prefixOf(d)) sel.innerHTML = brandOptions(d); } }
+    else if (t.dataset.recv) { const [i, k] = t.dataset.recv.split('|'); d.recv[+i][k] = t.value; }
     else if (t.dataset.shot) { const [sc, it] = t.dataset.shot.split('|'); d.shot = { studio: { ...(d.shot?.studio || {}) }, loc: { ...(d.shot?.loc || {}) } }; if (t.value === '' || !+t.value) delete d.shot[sc][it]; else d.shot[sc][it] = Math.max(0, Math.round(+t.value)); }
     else if (t.dataset.size) d.size[t.dataset.size] = t.value;
     else if (t.dataset.meas) d.size.m[t.dataset.meas] = t.value.trim();
@@ -1138,6 +1152,146 @@ const DEFAULT_SETTINGS = {
     toast(edit?.isNew === false || prev ? '저장했어요.' : '추가했어요.', prev ? () => putProduct(prev).then(render) : () => dropProduct(d.id).then(render));
   }
   function closeDlg() { $('#dlg').hidden = true; edit = null; document.body.classList.remove('dlg-open'); }
+
+  /* ---------- 입고 파일(수납확인 엑셀) ---------- */
+  // 바코드 12자리 = 품번 8 + 컬러 2 + 사이즈 2. 열: A 바코드, F 택유무, G 비고
+  let recvS = null;
+  async function readXlsx(buf) {
+    const v = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder();
+    let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('xlsx');
+    const files = {}; let o = v.getUint32(e + 16, true);
+    for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+      const nl = v.getUint16(o + 28, true), name = td.decode(u8.subarray(o + 46, o + 46 + nl));
+      files[name] = { m: v.getUint16(o + 10, true), size: v.getUint32(o + 20, true), at: v.getUint32(o + 42, true) };
+      o += 46 + nl + v.getUint16(o + 30, true) + v.getUint16(o + 32, true);
+    }
+    const text = async name => {
+      const f = files[name]; if (!f) return '';
+      const st = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true), raw = u8.subarray(st, st + f.size);
+      return f.m === 0 ? td.decode(raw) : new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    };
+    const xml = async name => new DOMParser().parseFromString(await text(name) || '<x/>', 'application/xml');
+    const els = (n, t) => [...n.getElementsByTagNameNS('*', t)];
+    const tx = n => els(n, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+    const shared = els(await xml('xl/sharedStrings.xml'), 'si').map(tx);
+    const rels = Object.fromEntries(els(await xml('xl/_rels/workbook.xml.rels'), 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+    const tabs = [];
+    for (const sh of els(await xml('xl/workbook.xml'), 'sheet')) {
+      const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), tg = rels[rid] || '';
+      const rows = [];
+      els(await xml(tg.startsWith('/') ? tg.slice(1) : 'xl/' + tg), 'c').forEach(c => {
+        const m = /^([A-Z]+)(\d+)$/.exec(c.getAttribute('r') || ''); if (!m || m[1].length > 1) return;
+        const ty = c.getAttribute('t'), vv = els(c, 'v')[0]?.textContent;
+        const val = ty === 's' ? shared[+vv] : ty === 'inlineStr' ? tx(c) : vv;
+        if (val == null || val === '') return;
+        (rows[+m[2] - 1] ||= [])[m[1].charCodeAt(0) - 65] = String(val);
+      });
+      tabs.push({ name: sh.getAttribute('name') || '', rows });
+    }
+    return tabs;
+  }
+  const splitRows = t => t.split(/\r?\n/).map(l => { const c = l.split(/\t|,/); return c.length > 1 ? c : l.trim() ? [l.trim()] : undefined; });
+  function recvScan(rows, where) {
+    const ok = [], bad = [];
+    rows.forEach((r, i) => {
+      const raw = String(r?.[0] ?? '').trim(); if (!raw) return;
+      const bc = raw.toUpperCase().replace(/[\s*-]/g, '');
+      if (/^[A-Z0-9]{12}$/.test(bc) && /^[A-Z]{2}/.test(bc) && /\d/.test(bc)) ok.push({ bc, tag: String(r[5] ?? '').trim(), note: String(r[6] ?? '').trim() });
+      else if (i > 0 || /\d/.test(raw)) bad.push({ raw, at: `${where} ${i + 1}행` });
+    });
+    return { ok, bad };
+  }
+  function recvPlan() {
+    const S = recvS, f = S.tabs[S.tab] ? recvScan(S.tabs[S.tab].rows, S.tabs[S.tab].name) : { ok: [], bad: [] }, t = recvScan(splitRows(S.text), '직접 입력');
+    const byStyle = new Map();
+    [...f.ok, ...t.ok].forEach(r => {
+      const st = r.bc.slice(0, 8), m = byStyle.get(st) || byStyle.set(st, new Map()).get(st), x = m.get(r.bc);
+      if (x) { x.qty++; x.tag ||= r.tag; x.note ||= r.note; } else m.set(r.bc, { ...r, color: r.bc.slice(8, 10), size: r.bc.slice(10), qty: 1 });
+    });
+    const items = [...byStyle].map(([style, m]) => {
+      const recs = [...m.values()], same = all().filter(p => !p.demo && (p.style || '').toUpperCase() === style), had = new Map(same.flatMap(p => (p.recv || []).map(x => [x.bc, { p, x }])));
+      const fresh = recs.filter(r => !had.has(r.bc));
+      const upd = recs.filter(r => { const h = had.get(r.bc)?.x; return h && ((r.tag && r.tag !== (h.tag || '')) || (r.note && r.note !== (h.note || ''))); });
+      const target = same.filter(p => !DONE.includes(p.status)).sort((a, b) => (b.created || '').localeCompare(a.created || ''))[0] || null;
+      const act = fresh.length ? (target ? 'merge' : same.length ? 'color' : 'new') : upd.length ? 'upd' : 'dup';
+      return { style, recs, fresh, upd, target, act, had };
+    });
+    const unknown = [...new Set(items.map(x => x.style.slice(0, 2)))].filter(c => !settings.brands[c] && !REF.brands[c]);
+    return { items, bad: [...f.bad, ...t.bad], unknown };
+  }
+  const recvGuess = n => n.normalize('NFC').replace(/(\.(xlsx|csv|txt))+$/i, '').replace(/TalkFile|수납|확인|입고|바코드|리스트|목록|파일|[\d_().-]/g, ' ').replace(/\s+/g, ' ').trim();
+  function openRecv() {
+    recvS = { tabs: [], tab: -1, file: '', text: '', names: {}, msg: '' }; edit = null;
+    $('#panel').className = 'panel';
+    $('#panel').innerHTML = `<div class="ph"><div class="ttl"><h2>입고 파일 넣기</h2><span class="spacer"></span><button class="link" data-act="close">닫기 ✕</button></div>
+      <p class="note" style="margin:0">수납확인 엑셀을 그대로 넣으면 바코드를 품번 · 컬러 · 사이즈로 나눠 제품을 만들어요. 같은 품번은 한 제품으로 묶여요.</p></div>
+      <div class="pb"><label class="rdrop" id="r-drop"><input type="file" id="r-file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><b id="r-fname">엑셀 파일 고르기</b><span>PC에서는 파일을 끌어다 놓아도 돼요</span></label>
+        <div id="r-tabs"></div>
+        <label class="f" style="margin-top:12px">바코드 직접 입력 <small>스캐너로 찍거나 붙여넣기, 한 줄에 하나</small><textarea id="r-text" rows="2" autocapitalize="characters" spellcheck="false" placeholder="ES3CH766BR55"></textarea></label>
+        <div class="g g3" style="margin-top:12px"><label class="f">입고일<input type="date" id="r-date" value="${today()}"></label><label class="f">등록마감 <small>비워도 돼요</small><input type="date" id="r-due"></label></div>
+        <div id="r-brands"></div><div id="r-prev"></div></div>
+      <div class="pf"><button class="btn primary" data-act="dorecv" id="r-go" disabled>입고 등록</button><button class="btn" data-act="close">취소</button></div>`;
+    $('#dlg').hidden = false; document.body.classList.add('dlg-open');
+    $('#r-file').onchange = e => { if (e.target.files[0]) loadRecv(e.target.files[0]); e.target.value = ''; };
+    $('#r-text').oninput = e => { recvS.text = e.target.value; drawRecv(); };
+    $('#r-brands').oninput = e => { if (e.target.dataset.rb) recvS.names[e.target.dataset.rb] = e.target.value; };
+    $('#r-tabs').onchange = e => { recvS.tab = +e.target.value; drawRecv(); };
+  }
+  async function loadRecv(file) {
+    const S = recvS; S.msg = ''; S.tabs = []; S.tab = -1; S.file = file.name.normalize('NFC');
+    try {
+      S.tabs = /\.(csv|txt)$/i.test(file.name) ? [{ name: '파일', rows: splitRows(await file.text()) }] : await readXlsx(await file.arrayBuffer());
+      const n = S.tabs.map(t => recvScan(t.rows, '').ok.length), real = n.findIndex((c, i) => c && !/예시/.test(S.tabs[i].name.normalize('NFC')));
+      S.tab = real >= 0 ? real : n.findIndex(c => c);
+      if (S.tab < 0) S.msg = '이 파일의 A열에서 12자리 바코드를 찾지 못했어요.';
+      else if (real < 0) S.msg = `바코드가 "${S.tabs[S.tab].name}" 탭에만 있어요. 진짜 입고 내용이 맞는지 확인해 주세요.`;
+    } catch { S.msg = '파일을 읽지 못했어요. 엑셀에서 .xlsx로 저장한 파일인지 확인해 주세요.'; }
+    if (recvS === S && $('#r-prev')) drawRecv();
+  }
+  function drawRecv() {
+    const S = recvS, P = recvPlan(), g = recvGuess(S.file);
+    P.unknown.forEach(c => { if (S.names[c] === undefined) S.names[c] = P.unknown.length === 1 ? g : ''; });
+    $('#r-fname').textContent = S.file || '엑셀 파일 고르기';
+    $('#r-tabs').innerHTML = (S.tabs.length > 1 && S.tab >= 0 ? `<label class="f" style="margin-top:12px">읽을 탭<select>${S.tabs.map((t, i) => `<option value="${i}"${i === S.tab ? ' selected' : ''}>${esc(t.name)} (바코드 ${recvScan(t.rows, '').ok.length}개)</option>`).join('')}</select></label>` : '') + (S.msg ? `<p class="note warn" role="status">${esc(S.msg)}</p>` : '');
+    if (!$('#r-brands').contains(document.activeElement)) $('#r-brands').innerHTML = P.unknown.length ? `<p class="note" style="margin-top:14px">처음 보는 브랜드 코드예요. 이름을 확인하면 함께 등록돼요.</p><div class="g g3">${P.unknown.map(c => `<label class="f">${esc(c)} 브랜드 이름<input data-rb="${esc(c)}" value="${esc(S.names[c])}" placeholder="예: 에고이스트"></label>`).join('')}</div>` : '';
+    const lab = x => x.act === 'new' ? '새 제품' : x.act === 'color' ? '컬러추가로 새 제품' : x.act === 'merge' ? '있는 제품에 추가' : x.act === 'upd' ? '택 · 비고만 갱신' : '이미 등록됨';
+    const work = P.items.filter(x => x.act !== 'dup'), pcs = P.items.reduce((a, x) => a + x.recs.reduce((b, r) => b + r.qty, 0), 0);
+    $('#r-prev').innerHTML = (P.items.length ? `<div class="row" style="margin-top:18px"><h2>품번 ${P.items.length}개 · 바코드 ${pcs}개</h2></div>
+      <div class="scroll"><table class="tbl rtab"><tr><th>품번</th><th>컬러</th><th>사이즈</th><th>수량</th><th>택유무 · 비고</th><th>처리</th></tr>
+      ${P.items.map(x => `<tr class="${x.act === 'dup' ? 'off' : ''}"><td>${esc(x.style)}</td><td>${esc([...new Set(x.recs.map(r => r.color))].join(', '))}</td><td>${esc([...new Set(x.recs.map(r => r.size))].join(', '))}</td><td>${x.recs.reduce((a, r) => a + r.qty, 0)}</td>
+        <td>${esc(x.recs.filter(r => r.tag || r.note).map(r => `${r.color} ${[r.tag, r.note].filter(Boolean).join(' ')}`).join(' / '))}</td><td>${lab(x)}</td></tr>`).join('')}</table></div>` : '')
+      + (P.bad.length ? `<p class="note warn">12자리 바코드가 아니라서 뺀 줄 ${P.bad.length}개: ${esc(P.bad.slice(0, 8).map(b => `${b.at} "${b.raw}"`).join(', '))}${P.bad.length > 8 ? ' …' : ''}</p>` : '');
+    $('#r-go').disabled = !work.length;
+    $('#r-go').textContent = work.length ? `제품 ${work.length}개 입고 등록` : P.items.length ? '새로 등록할 게 없어요' : '입고 등록';
+  }
+  async function doRecv() {
+    const S = recvS, P = recvPlan(), work = P.items.filter(x => x.act !== 'dup'); if (!work.length) return;
+    const miss = P.unknown.find(c => !(S.names[c] || '').trim());
+    if (miss) { toast(`${miss} 브랜드 이름을 넣어 주세요.`); document.querySelector(`[data-rb="${miss}"]`)?.focus(); return; }
+    const date = $('#r-date').value || today(), due = $('#r-due').value, stamp = r => ({ bc: r.bc, color: r.color, size: r.size, qty: r.qty, tag: r.tag, note: r.note, date, by: meName() });
+    if (P.unknown.length) { P.unknown.forEach(c => { settings.brands[c] = S.names[c].trim(); }); await putSettings(); }
+    const changed = new Map(), prev = new Map(), made = [];
+    const touch = p => { if (!changed.has(p.id)) { prev.set(p.id, structuredClone(p)); changed.set(p.id, norm(structuredClone(p))); } return changed.get(p.id); };
+    for (const x of work) {
+      x.upd.forEach(r => { const y = touch(x.had.get(r.bc).p).recv.find(z => z.bc === r.bc); if (r.tag) y.tag = r.tag; if (r.note) y.note = r.note; });
+      if (!x.fresh.length) continue;
+      let p;
+      if (x.act === 'merge') p = touch(x.target);
+      else {
+        p = norm({ ...blank(), style: x.style, status: '입고', type: x.act === 'color' ? '컬러추가' : '신규', inDate: date, month: date.slice(0, 7), due, created: today() });
+        const sizes = [...new Set(x.fresh.map(r => r.size))]; if (sizes.length === 1) p.size.base = sizes[0];
+        applyHistory(p, x.style.slice(0, 2)); made.push(p);
+      }
+      p.recv.push(...x.fresh.map(stamp));
+      const cs = colorsOf(p); x.fresh.forEach(r => { if (!cs.some(c => c.toUpperCase() === r.color || c.toUpperCase().startsWith(r.color + ' '))) cs.push(r.color); }); p.color = cs.join(' / ');
+    }
+    for (const p of [...changed.values(), ...made]) await putProduct(p);
+    closeDlg(); view.month = date.slice(0, 7); view.year = +view.month.slice(0, 4); view.lstatus = 'all'; view.lbrand = ''; view.lline = ''; view.q = '';
+    try { sessionStorage.setItem('pl-brand', ''); sessionStorage.setItem('pl-line', ''); } catch {}
+    if (view.page !== 'list') location.hash = '#list'; render();
+    toast([made.length ? `새 제품 ${made.length}개를 등록했어요.` : '', changed.size ? `있는 제품 ${changed.size}개를 고쳤어요.` : ''].filter(Boolean).join(' '), async () => { for (const p of made) await dropProduct(p.id); for (const p of prev.values()) await putProduct(p); render(); });
+  }
 
   /* ---------- 붙여넣기 · 백업 창 ---------- */
   function openText(title, text) {
@@ -1288,7 +1442,7 @@ const DEFAULT_SETTINGS = {
       case 'save': await saveEdit(); break;
       case 'del': if (!edit.armed) { edit.armed = true; t.classList.add('armed'); t.textContent = '한 번 더 누르면 지워요'; break; }
         { const prev = structuredClone(products.get(edit.draft.id)); await dropProduct(edit.draft.id); closeDlg(); render(); toast('지웠어요.', () => putProduct(prev).then(render)); } break;
-      case 'clone': { const c = norm(structuredClone(edit.draft)); Object.assign(c, { id: uid(), type: '컬러추가', status: '입고', color: '', webDate: '', due: '', inDate: today(), month: thisMonth(), demo: false, created: today() }); openEdit(c, true); toast('컬러만 새로 넣으면 돼요.'); break; }
+      case 'clone': { const c = norm(structuredClone(edit.draft)); Object.assign(c, { id: uid(), type: '컬러추가', status: '입고', color: '', webDate: '', due: '', inDate: today(), month: thisMonth(), demo: false, recv: [], created: today() }); openEdit(c, true); toast('컬러만 새로 넣으면 돼요.'); break; }
       case 'usecat': { const cs = catSug(edit.draft); if (cs) { ['ac', 'ad', 'ae'].forEach((k, i) => { edit.draft[k] = cs[i] || ''; $('#e-' + k).value = cs[i] || ''; }); } break; }
       case 'bulkst': { const st = $('#bulkst').value, ids = [...view.sel].filter(i => products.has(i)); for (const i of ids) { const p = structuredClone(products.get(i)); p.status = st; if (DONE.includes(st) && !p.webDate) p.webDate = today(); await putProduct(p); } view.sel.clear(); render(); toast(`${ids.length}개를 ${st}(으)로 바꿨어요.`); break; }
       case 'bulkdel': { if (!t.classList.contains('armed')) { t.classList.add('armed'); t.textContent = '한 번 더 누르면 지워요'; break; }
@@ -1296,6 +1450,8 @@ const DEFAULT_SETTINGS = {
         toast(`${ids.length}개를 지웠어요.`, async () => { for (const p of prev) await putProduct(p); render(); }); break; }
       case 'bulkclear': view.sel.clear(); render(); break;
       case 'paste': openPaste('import'); break;
+      case 'recv': openRecv(); break;
+      case 'dorecv': t.disabled = true; await doRecv(); if ($('#r-go')) $('#r-go').disabled = false; break;
       case 'doimport': { const l = parseImport(); if (!l.length) { $('#t-info').textContent = '제품 행을 찾지 못했어요. F열(스타일넘버)이 들어간 행을 복사했는지 확인해 주세요.'; break; }
         t.disabled = true; for (const p of l) await putProduct(p); closeDlg(); view.month = l[0].month; view.year = +l[0].month.slice(0, 4); location.hash = '#list'; render();
         toast(`${l.length}개를 가져왔어요.`, async () => { for (const p of l) await dropProduct(p.id); render(); }); break; }
@@ -1339,6 +1495,10 @@ const DEFAULT_SETTINGS = {
     }
   });
 
+  document.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', e => { const f = e.dataTransfer?.files?.[0]; if (!f) return; e.preventDefault();
+    if (mode === 'wait' || edit || (!$('#dlg').hidden && !$('#r-file'))) return;
+    if (!$('#r-file')) openRecv(); else if ($('#dlg').hidden) openRecv(); loadRecv(f); });
   $('#menubtn').onclick = () => { const o = !$('.side').classList.contains('open'); $('.side').classList.toggle('open', o); $('#menubtn').setAttribute('aria-expanded', o); };
   document.querySelectorAll('.side .nav').forEach(a => a.addEventListener('click', () => { $('.side').classList.remove('open'); $('#menubtn').setAttribute('aria-expanded', false); }));
   document.addEventListener('change', e => { if (e.target.matches('[data-lsel]')) { view.lline = e.target.value; view.sel.clear(); try { sessionStorage.setItem('pl-line', view.lline); } catch {} render(); return; }
